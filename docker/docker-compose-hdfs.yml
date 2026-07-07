@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
     ports:
       - "9870:9870"   # NameNode Web UI
-      - "9000:9000"   # HDFS API port
+      - "19000:9000"  # HDFS API port (host 19000; 9000 was taken on this host)
     volumes:
       - hadoop_namenode:/hadoop/dfs/name
     environment:

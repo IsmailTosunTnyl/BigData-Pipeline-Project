@@ -40,7 +40,7 @@ services:
     hostname: superset
     restart: unless-stopped
     ports:
-      - "8088:8088"
+      - "18088:8088"  # Superset UI (host 18088; 8088 was taken on this host)
     environment:
       DATABASE_URL: "postgresql+psycopg2://superset:superset_password@superset-db:5432/superset"
       REDIS_URL: "redis://superset-redis:6379/0"

@@ -1,0 +1,6 @@
+# Python dependencies for the dev container (Dockerfile.dev) and host tooling.
+# PySpark pinned to match the bde2020 Spark 3.3.0 cluster images.
+pyspark==3.3.0
+kaggle
+pyhive[hive_pure_sasl]==0.7.0
+requests
