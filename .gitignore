@@ -22,3 +22,8 @@ Thumbs.db
 *.crc
 _SUCCESS
 
+# Local Hive metastore created by pipeline.py (lives on the /app mount)
+metastore_db/
+derby.log
+spark-warehouse/
+
