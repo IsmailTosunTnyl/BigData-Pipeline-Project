@@ -1,44 +1,98 @@
-# Phase 1 Report — Ingest & Visualize
+# Big Data Analytics Pipeline — Phase 1 Report
 
-**Pipeline:** Olist CSVs → Apache Spark → Parquet on HDFS → Spark ThriftServer → Apache Superset
+**Phase 1 — Ingest & Visualize · Olist Brazilian E-Commerce Dataset**
 
-All Phase 1 requirements are implemented and verified end-to-end:
+> 📄 This report is also available as a PDF: [`Phase1_Report.pdf`](Phase1_Report.pdf)
 
-1. The 9 Olist CSV tables are downloaded from Kaggle (`scripts/download_dataset.py`).
-2. Apache Spark reads the CSVs and writes them to **HDFS in Parquet format** (`processing/analysis.py`).
-3. The Parquet directories are registered as SQL tables on the **Spark ThriftServer** (`visualization/register_tables.py`).
-4. **Apache Superset** connects to the ThriftServer over `hive://` and serves a five-chart dashboard (`visualization/setup_superset.py`).
+## 1 · Executive summary
 
----
+This report documents the Phase 1 implementation of the course big-data pipeline. The
+task: take the Olist Brazilian e-commerce dataset (9 CSV tables, ~100,000 real orders
+from 2016–2018), load it into a distributed storage system in a columnar format using
+Apache Spark, and build interactive visualizations on top of it with Apache Superset.
 
-## Architecture
+The pipeline was built with Docker on a single machine and verified **end-to-end**:
+every chart on the final dashboard is computed live by Spark from Parquet files stored
+in HDFS. The full ingest of 1.55 million rows across 9 tables completed in 56 seconds,
+and columnar compression reduced the data footprint by 55 % (120 MB → 54 MB).
 
-```
-[Kaggle: Olist dataset — 9 CSV tables, ~120 MB]
-        |  scripts/download_dataset.py  ->  data/raw/
-        v
-[Apache Spark 3.3 cluster]  (master + 1 worker, docker)
-        |  processing/analysis.py  (spark-submit)
-        |  · header + schema inference
-        |  · multiLine/quote/escape handling for free-text review comments
-        v
-[HDFS]  hdfs://namenode:9000/olist/<table>/   (Parquet, ~54 MB total)
-        |
-        |  visualization/register_tables.py  (PyHive -> ThriftServer)
-        |  CREATE TABLE <t> USING PARQUET LOCATION 'hdfs://...'
-        v
-[Spark ThriftServer]  (HiveServer2 protocol, port 10000)
-        |
-        |  hive://hive@spark-thriftserver:10000/default
-        v
-[Apache Superset 4.0]  ->  "Olist E-Commerce Overview" dashboard
-```
+## 2 · Technology choices and why
 
-## Ingest results
+| Component | Role in the pipeline | Why this choice |
+|-----------|----------------------|-----------------|
+| **Apache Spark 3.3** | Reads the raw CSVs, converts them to Parquet | Distributed engine that scales the same code from 120 MB to terabytes; handles schema inference and malformed multi-line CSV records. |
+| **Parquet** | Storage format for every table | Columnar + compressed: 55 % smaller than CSV, preserves real types (timestamps, doubles), and analytic queries read only the columns they need. |
+| **HDFS** | Distributed file system holding the Parquet data | The canonical Hadoop storage layer; replication and block placement come for free, and Spark reads/writes it natively (chosen over MinIO because the starter cluster is already wired for `hdfs://`). |
+| **Spark ThriftServer** | SQL gateway (HiveServer2 protocol) over the data | Lets any BI tool query Spark with plain SQL over `hive://` — no data copies into a separate warehouse. |
+| **Apache Superset 4.0** | BI layer: datasets, charts, dashboard | Open-source, connects to the ThriftServer via PyHive, and its REST API lets the whole dashboard be created reproducibly from code. |
 
-`processing/analysis.py` ran on the Spark cluster (`spark://spark-master:7077`) and
-completed in **56 s**. Row counts verified after re-reading each Parquet directory
-from HDFS:
+## 3 · Architecture
+
+All services run as Docker containers on one shared network (`bigdata-net`). The
+repository is mounted into the Spark containers, so jobs are submitted against the real
+cluster (master + worker) rather than local mode. Annotations on the right name the
+script that implements each hop:
+
+![Pipeline architecture](img/arch.png)
+
+*Figure 1 — Pipeline architecture. Every hop is implemented by a script in the repository.*
+
+## 4 · What was done, step by step
+
+### 4.1 · Dataset acquisition
+
+The 9 Olist tables (~120 MB of CSV) were downloaded from Kaggle into `data/raw/`. The
+data is kept out of git (`.gitignore`) — anyone reproducing the project pulls it with
+`scripts/download_dataset.py` and a Kaggle API token.
+
+### 4.2 · Infrastructure
+
+Three compose stacks were started: HDFS (NameNode + DataNode), Spark (master, one
+worker, ThriftServer) and Superset (web app + PostgreSQL metadata DB + Redis). Two
+starter-code problems had to be fixed along the way:
+
+- **Port collisions.** The development machine already used ports 8080, 8088, 9000 and
+  10000, so the *host-side* mappings were shifted (Superset → 18088, Spark UI → 18080,
+  ThriftServer → 11000, HDFS API → 19000). Container-to-container wiring is untouched,
+  so the change is purely local convenience.
+- **Missing file.** `Dockerfile.dev` copies a `requirements.txt` that did not exist in
+  the repo, so the dev image could not build. The file was added with PySpark pinned to
+  3.3.0 to match the cluster images.
+
+### 4.3 · Ingest — CSV to Parquet on HDFS
+
+`processing/analysis.py` is a PySpark job submitted to the cluster
+(`spark://spark-master:7077`). For each table it reads the CSV with header and schema
+inference, then writes Parquet to `hdfs://namenode:9000/olist/<table>/`. Two details
+matter:
+
+- **Multi-line reviews.** The reviews CSV embeds quoted, multi-line free-text comments.
+  Read naively, rows split apart and the counts are wrong. The job sets
+  `multiLine=true` with explicit quote/escape characters; the resulting 99,224 rows
+  match the dataset's documented size, confirming a correct parse.
+- **Verification built in.** After each write the job re-reads the Parquet from HDFS
+  and counts rows — what lands in storage is what gets validated, not what was in
+  memory.
+
+### 4.4 · SQL layer — registering the tables
+
+Superset cannot read Parquet files directly; it speaks SQL.
+`visualization/register_tables.py` connects to the Spark ThriftServer with PyHive and
+issues `CREATE TABLE … USING PARQUET LOCATION 'hdfs://…'` for each of the 9 tables. The
+script is idempotent (drop-and-recreate) because the ThriftServer's metastore lives
+inside the container and is lost when it is recreated — re-running the script restores
+the SQL layer in seconds.
+
+### 4.5 · Visualization — Superset as code
+
+Rather than clicking the dashboard together in the UI,
+`visualization/setup_superset.py` drives Superset's REST API: it creates the `hive://`
+database connection, 9 physical datasets, 2 virtual datasets (SQL joins for
+revenue-by-state and category-revenue), 5 charts and the dashboard layout. The script
+is idempotent, so the entire BI layer is version-controlled and reproducible — the same
+reasoning as infrastructure-as-code.
+
+## 5 · Ingest results
 
 | Table                          | Rows      | Columns | Parquet size |
 |--------------------------------|-----------|---------|--------------|
@@ -51,48 +105,49 @@ from HDFS:
 | products                       | 32,951    | 9       | 1.3 MB       |
 | sellers                        | 3,095     | 4       | 124 KB       |
 | product_category_translation   | 71        | 2       | 3 KB         |
+| **Total**                      | **1,550,922** |     | **~54 MB**   |
 
-Notes:
+![CSV vs Parquet sizes](img/sizes.png)
 
-- Columnar storage + Snappy compression shrinks the data from ~120 MB CSV to ~54 MB Parquet.
-- `olist_order_reviews_dataset.csv` contains quoted, multi-line free-text comments;
-  it must be read with `multiLine=true` and `quote`/`escape` set to `"` — otherwise the
-  row count is wrong. The correct count (99,224) confirms the parse.
-- Timestamps are inferred as real `TIMESTAMP` columns, which is what makes the
-  time-series chart in Superset work without extra casting.
+*Figure 2 — Raw CSV vs. Parquet-on-HDFS size per table. Columnar storage plus Snappy
+compression halves the footprint while keeping real column types.*
 
-## Table registration
+Timestamps are inferred as real `TIMESTAMP` columns, which is what makes the
+time-series chart in Superset work without extra casting.
 
-The ThriftServer keeps its metastore inside the container, so
-`visualization/register_tables.py` (PyHive) simply drops and re-creates the 9 tables as
-external Parquet tables pointing at HDFS. It is idempotent — re-run it any time the
-ThriftServer container is recreated.
+## 6 · The dashboard and what it shows
 
-## Superset dashboard
-
-`visualization/setup_superset.py` configures Superset through its REST API, so the whole
-visualization layer is reproducible: it creates the database connection, 9 physical
-datasets, 2 virtual (joined) datasets, 5 charts, and the dashboard, and it is safe to
-re-run (idempotent).
+The "Olist E-Commerce Overview" dashboard contains five charts, each computed live by
+Spark from the Parquet tables at view time (no extracts or caching tricks):
 
 ![Olist E-Commerce Overview dashboard](img/dashboard.png)
 
+*Figure 3 — Superset dashboard, rendered from live ThriftServer queries.*
+
 ### Findings
 
-- **Monthly Orders** — steady growth from launch (Oct 2016) through 2018, peaking at
-  ~7.5 k orders in November 2017 (Black Friday). The cliff at Sep 2018 is the end of
-  the dataset, not a business event.
-- **Revenue by Customer State** — São Paulo (SP) dominates with ~R$ 5.2 M in item
-  revenue, more than the next three states combined — consistent with SP's economic
-  weight.
-- **Top Categories** — `health_beauty` (~R$ 1.26 M) and `watches_gifts` lead revenue,
-  followed by `bed_bath_table` and `sports_leisure`.
-- **Payment Methods** — credit card is 78.4 % of payment value, `boleto` 17.9 %;
-  vouchers and debit cards are marginal.
-- **Review Scores** — strongly bimodal: ~57 k five-star reviews vs ~11 k one-star,
-  the classic "love it or hate it" e-commerce pattern.
+- **Growth story:** orders grow steadily from launch (Oct 2016) and peak at
+  ~7,500/month in November 2017 — Black Friday. The cliff at Sep 2018 is simply the end
+  of the dataset.
+- **Geography:** São Paulo alone generates ~R$ 5.2 M of item revenue, more than the
+  next three states combined.
+- **Categories:** health & beauty (~R$ 1.26 M) and watches & gifts lead; the top-10
+  chart uses a SQL join to translate Portuguese category names.
+- **Payments:** credit cards carry 78.4 % of payment value; boleto — a Brazil-specific
+  cash voucher — is a substantial 17.9 %.
+- **Reviews:** strongly bimodal — ~57 k five-star vs ~11 k one-star reviews, the
+  classic "love it or hate it" e-commerce pattern.
 
-## How to run
+## 7 · How the result was verified
+
+- Row counts checked three times: after the Spark write (re-read from HDFS), over SQL
+  through the ThriftServer, and implicitly by the dashboard charts.
+- HDFS contents inspected with `hdfs dfs -du` — all 9 Parquet directories present with
+  plausible sizes.
+- The dashboard was opened in a real browser session and all five charts rendered with
+  live data (Figure 3 is that screenshot).
+
+## 8 · Reproducing the pipeline
 
 ```bash
 # 0. One-time: shared docker network
@@ -138,8 +193,8 @@ If the defaults are free on your machine you can map them back 1:1; nothing else
 depends on the host ports (`register_tables.py` and `setup_superset.py` accept
 `THRIFT_PORT` / `SUPERSET_URL` env overrides).
 
-### Other fixes to the starter code
+## 9 · Status and next steps
 
-- Added `docker/requirements.txt` — `Dockerfile.dev` COPYs it, but it was missing from
-  the repo, so the dev image could not build. PySpark is pinned to 3.3.0 to match the
-  cluster images.
+- All Phase 1 requirements are implemented, verified, and committed.
+- Phase 2 will build on this foundation — the ThriftServer SQL layer and the scripted
+  Superset setup are designed to absorb new transformations without rework.

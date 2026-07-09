@@ -8,6 +8,16 @@ The project is developed in stages. Each stage adds a new layer to the pipeline.
 
 ---
 
+## 📄 Phase 1 Report
+
+Phase 1 is implemented and verified end-to-end. The full write-up — architecture,
+technology rationale, ingest metrics, dashboard findings, and reproduction guide:
+
+- **[reports/REPORT.md](reports/REPORT.md)** — markdown version (renders on GitHub)
+- **[reports/Phase1_Report.pdf](reports/Phase1_Report.pdf)** — PDF version
+
+---
+
 ## 📌 Important Notes
 
 ### Submission
