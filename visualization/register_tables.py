@@ -9,7 +9,8 @@ Run from the host (needs `pyhive[hive_pure_sasl]`):
 
     python visualization/register_tables.py
 
-or point it elsewhere with THRIFT_HOST / THRIFT_PORT env vars.
+The default port matches the host mapping in docker/docker-compose-spark.yml
+(11000 -> container 10000); point it elsewhere with THRIFT_HOST / THRIFT_PORT.
 """
 
 import os
@@ -17,7 +18,7 @@ import os
 from pyhive import hive
 
 THRIFT_HOST = os.environ.get("THRIFT_HOST", "localhost")
-THRIFT_PORT = int(os.environ.get("THRIFT_PORT", "10000"))
+THRIFT_PORT = int(os.environ.get("THRIFT_PORT", "11000"))
 HDFS_BASE = os.environ.get("HDFS_BASE", "hdfs://namenode:9000/olist")
 
 TABLES = [

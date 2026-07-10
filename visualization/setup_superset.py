@@ -182,8 +182,9 @@ class Superset:
         self.s.headers["X-CSRFToken"] = r.json()["result"]
         self.s.headers["Referer"] = self.base
 
-    def find_one(self, endpoint, filter_col, value):
-        q = {"filters": [{"col": filter_col, "opr": "eq", "value": value}]}
+    def find_one(self, endpoint, filter_col, value, extra_filters=()):
+        q = {"filters": [{"col": filter_col, "opr": "eq", "value": value},
+                         *extra_filters]}
         r = self.s.get(f"{self.base}/api/v1/{endpoint}/",
                        params={"q": json.dumps(q)})
         r.raise_for_status()
@@ -207,9 +208,21 @@ class Superset:
         return db_id
 
     def ensure_dataset(self, db_id, table_name, sql=None):
-        ds_id = self.find_one("dataset", "table_name", table_name)
+        # scope the lookup to our database + schema so a same-named dataset
+        # on another connection is never picked up by mistake
+        ds_id = self.find_one(
+            "dataset", "table_name", table_name,
+            extra_filters=[{"col": "database", "opr": "rel_o_m", "value": db_id},
+                           {"col": "schema", "opr": "eq", "value": "default"}])
         if ds_id:
-            print(f"[=] dataset '{table_name}' exists (id={ds_id})")
+            if sql:
+                # keep virtual dataset definitions in sync on re-runs
+                r = self.s.put(f"{self.base}/api/v1/dataset/{ds_id}",
+                               json={"sql": sql.strip()})
+                r.raise_for_status()
+                print(f"[=] dataset '{table_name}' exists (id={ds_id}), SQL synced")
+            else:
+                print(f"[=] dataset '{table_name}' exists (id={ds_id})")
             return ds_id
         payload = {"database": db_id, "schema": "default",
                    "table_name": table_name}

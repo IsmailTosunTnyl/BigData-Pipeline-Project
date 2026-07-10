@@ -167,7 +167,7 @@ docker exec spark-master /spark/bin/spark-submit \
 
 # 4. Register the Parquet tables on the ThriftServer
 pip install 'pyhive[hive_pure_sasl]' requests
-THRIFT_PORT=11000 python visualization/register_tables.py
+python visualization/register_tables.py
 
 # 5. Create the Superset database/datasets/charts/dashboard
 python visualization/setup_superset.py

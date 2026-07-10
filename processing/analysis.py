@@ -31,6 +31,10 @@ TABLES = {
     "product_category_name_translation.csv": "product_category_translation",
 }
 
+# Only the reviews CSV embeds quoted multi-line free text; multiLine parsing
+# prevents Spark from splitting a file across tasks, so keep it targeted.
+MULTILINE_FILES = {"olist_order_reviews_dataset.csv"}
+
 
 def main():
     spark = (
@@ -47,16 +51,16 @@ def main():
         src = f"{RAW_DIR}/{csv_file}"
         dst = f"{HDFS_BASE}/{table}"
 
-        df = (
+        reader = (
             spark.read
             .option("header", True)
             .option("inferSchema", True)
-            # review comments contain quoted, multi-line free text
-            .option("multiLine", True)
             .option("quote", '"')
             .option("escape", '"')
-            .csv(src)
         )
+        if csv_file in MULTILINE_FILES:
+            reader = reader.option("multiLine", True)
+        df = reader.csv(src)
 
         df.write.mode("overwrite").parquet(dst)
 
