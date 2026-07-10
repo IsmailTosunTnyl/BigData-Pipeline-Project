@@ -1,7 +1,9 @@
 version: '3.8'
 
 # MinIO Infrastructure for Olist Big Data Pipeline
-# API:     http://localhost:9000  (S3-compatible endpoint)
+# API:     http://localhost:9002  (S3-compatible endpoint; host port 9002
+#          because 9000 is taken by the HDFS namenode — inside the docker
+#          network MinIO still listens on 9000)
 # Console: http://localhost:9001  (Web UI — login: minioadmin / minioadmin)
 # Bucket:  olist-data
 
@@ -12,7 +14,7 @@ services:
     hostname: minio
     restart: unless-stopped
     ports:
-      - "9000:9000"   # S3 API
+      - "9002:9000"   # S3 API (host 9002 -> container 9000; 9000 is namenode's)
       - "9001:9001"   # Console
     volumes:
       - minio_data:/data
