@@ -14,6 +14,13 @@ Layers (each layer is a separate directory in HDFS):
 Run inside the spark-master container:
   /spark/bin/spark-submit --master spark://spark-master:7077 \
       /app/processing/pipeline.py
+
+Storage backend is selectable with --storage (default: hdfs). MinIO mode
+writes to the same layer layout under s3a://olist-data/olist and needs the
+hadoop-aws package matching the container's Hadoop version (3.3.2):
+  /spark/bin/spark-submit --master spark://spark-master:7077 \
+      --packages org.apache.hadoop:hadoop-aws:3.3.2 \
+      /app/processing/pipeline.py --storage minio
 """
 
 import argparse
@@ -140,8 +147,14 @@ CRITICAL_COLUMNS = {
 }
 
 
-def build_spark(warehouse_dir, metastore_db):
-    return (
+STORAGE_BASE_URIS = {
+    "hdfs": "hdfs://namenode:9000/olist",
+    "minio": "s3a://olist-data/olist",
+}
+
+
+def build_spark(warehouse_dir, metastore_db, storage):
+    builder = (
         SparkSession.builder.appName("olist-layered-pipeline")
         # Where managed tables would live; our tables are external (option path)
         # but the metastore still wants a warehouse location.
@@ -153,8 +166,19 @@ def build_spark(warehouse_dir, metastore_db):
             f"jdbc:derby:;databaseName={metastore_db};create=true",
         )
         .enableHiveSupport()
-        .getOrCreate()
     )
+    if storage == "minio":
+        # MinIO speaks the S3 protocol. The endpoint must be set explicitly
+        # (no AWS DNS), and path-style access is required because buckets are
+        # not resolvable as subdomains inside the docker network.
+        builder = (
+            builder.config("spark.hadoop.fs.s3a.endpoint", "http://minio:9000")
+            .config("spark.hadoop.fs.s3a.access.key", "minioadmin")
+            .config("spark.hadoop.fs.s3a.secret.key", "minioadmin")
+            .config("spark.hadoop.fs.s3a.path.style.access", "true")
+            .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
+        )
+    return builder.getOrCreate()
 
 
 def read_csvs(spark, data_dir):
@@ -422,15 +446,19 @@ def save_star_table(spark, df, name, base, partition_cols=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Olist layered pipeline")
+    parser.add_argument("--storage", choices=["hdfs", "minio"], default="hdfs")
     parser.add_argument("--data-dir", default="file:///app/data")
-    parser.add_argument("--base-uri", default="hdfs://namenode:9000/olist")
+    parser.add_argument("--base-uri", default=None,
+                        help="storage root; defaults per --storage backend")
     parser.add_argument("--report", default="/app/reports/cleaning_summary.md")
     parser.add_argument("--warehouse-dir", default="hdfs://namenode:9000/olist/warehouse")
     parser.add_argument("--metastore-db", default="/app/metastore_db")
     args = parser.parse_args()
+    if args.base_uri is None:
+        args.base_uri = STORAGE_BASE_URIS[args.storage]
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    spark = build_spark(args.warehouse_dir, args.metastore_db)
+    spark = build_spark(args.warehouse_dir, args.metastore_db, args.storage)
     spark.sparkContext.setLogLevel("WARN")
     summary = CleaningSummary()
 
