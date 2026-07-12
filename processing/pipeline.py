@@ -437,6 +437,11 @@ def save_star_table(spark, df, name, base, partition_cols=None):
     """Write Parquet under /olist/star/<name> and register the same files as
     an external table in the metastore (single copy of the data)."""
     path = f"{base}/star/{name}"
+    # The catalog may still point this table at the other storage backend
+    # (e.g. s3a:// after a --storage minio run); overwriting would then need
+    # that backend's filesystem jars. Tables are external, so dropping first
+    # is metadata-only and re-points the name to the current backend.
+    spark.sql(f"DROP TABLE IF EXISTS {name}")
     writer = df.write.mode("overwrite").format("parquet").option("path", path)
     if partition_cols:
         writer = writer.partitionBy(*partition_cols)
