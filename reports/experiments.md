@@ -103,4 +103,47 @@ emülasyonsuz çalışıyor.
 
 ## c) Spark warehouse dizinini değiştirmek
 
-_(Bu deney canlı olarak yürütülüyor; sonuçlar aşağıya eklenecek.)_
+**Config nerede tanımlı?**
+- `processing/pipeline.py`: `spark.sql.warehouse.dir`, `--warehouse-dir`
+  parametresiyle geliyor (varsayılan `hdfs://namenode:9000/olist/warehouse`).
+- `docker-compose-spark.yml`: Thrift server kendi oturumunu
+  `spark.sql.warehouse.dir=/tmp/spark-warehouse` ile açıyor.
+
+**İlk ipucu.** HDFS'e baktığımızda `/olist/warehouse` dizini **hiç
+oluşmamıştı** — sadece `/olist/star` vardı. Yani varsayılan warehouse dizini
+pipeline boyunca hiç kullanılmadı. Bunun nedenini deneyle netleştirdik.
+
+**Deney.** `processing/warehouse_experiment.py` ile, warehouse dizinini yeni
+bir yola (`/olist/warehouse_experiment`) çevirdik ve aynı satırları iki farklı
+şekilde tablo olarak yazdık — tek değişken warehouse dizini:
+- `exp_managed`  → `saveAsTable` (path **verilmeden**) = managed tablo
+- `exp_external` → `saveAsTable` + `option("path", ...)` = external tablo
+  (pipeline'ın star tablolarını yazdığı yöntemin aynısı)
+
+Deneyi izole tuttuk (ayrı warehouse dizini + ayrı Derby metastore) ki canlı
+`/olist/star` ve çalışan Superset bağlantısı bozulmasın.
+
+**Gözlem** (`DESCRIBE FORMATTED` ile okunan fiziksel konumlar):
+
+| Tablo | Tür | Fiziksel konum |
+|-------|-----|----------------|
+| `exp_managed` | MANAGED | `/olist/warehouse_experiment/exp_managed` — **yeni** warehouse dizininin altında |
+| `exp_external` | EXTERNAL | `/olist/warehouse_experiment_external` — kendi path'inde; warehouse dizinini **yok saydı** |
+
+HDFS UI'da doğrulandı: managed tablo yeni warehouse dizininde belirdi,
+external tablo kendi path'inde; canlı `/olist/star` hiç değişmedi.
+
+**Öğrenilen.**
+- `spark.sql.warehouse.dir` **yalnızca managed tabloların** varsayılan
+  konumunu belirler. `saveAsTable`'a açık bir `path` verildiğinde tablo
+  **external** olur ve warehouse dizini devre dışı kalır.
+- Bizim pipeline'daki tüm star tabloları external (`option("path")` ile).
+  Bu yüzden warehouse dizinini değiştirmek onların yerini değiştirmez — ve
+  bu yüzden `/olist/warehouse` dizini hiç oluşmadı.
+- Tasarım tercihi olarak external tablo bilinçli: verinin adresi
+  (`/olist/star/...`) config'e değil, bizim kararımıza bağlı; Thrift server
+  ve MinIO da aynı sabit adrese bakıyor. Config sürüklenmesi veriyi
+  "kaybettirmez".
+- Deneyden sonra config **geri alındı**: pipeline.py'nin varsayılanı zaten
+  hiç değiştirilmedi (deneyi ayrı bir script + ayrı warehouse diziniyle
+  yaptık), deney dizinleri ve deney metastore'u temizlendi.
