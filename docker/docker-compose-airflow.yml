@@ -1,0 +1,76 @@
+# Airflow orchestrator for the Olist pipeline (Phase 3)
+# Web UI: http://localhost:8090  (login: admin / admin — 8080 is taken by
+#         the Spark master UI, so the webserver is published on 8090)
+#
+# Deliberately minimal: LocalExecutor + a single container running both the
+# webserver and the scheduler, backed by a small Postgres metadata DB.
+# DAG tasks reach the existing Spark containers via the mounted docker
+# socket (docker exec), so Airflow stays a pure orchestrator and needs no
+# Java/Spark of its own.
+
+services:
+  airflow-db:
+    image: postgres:15-alpine
+    container_name: airflow-db
+    hostname: airflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+    volumes:
+      - airflow_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bigdata-net
+
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: airflow
+    hostname: airflow
+    restart: unless-stopped
+    ports:
+      - "8090:8080"   # host 8090 -> container 8080 (8080 is Spark master's)
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: "olist-airflow-secret"
+      # Keep the footprint small: our DAG is 3 sequential tasks, no need
+      # for the defaults (parallelism 32, 4 gunicorn workers).
+      AIRFLOW__CORE__PARALLELISM: "4"
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "4"
+      AIRFLOW__WEBSERVER__WORKERS: "2"
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ..:/repo                                   # register_tables.py + queries
+      - /var/run/docker.sock:/var/run/docker.sock  # bridge to spark containers
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    command:
+      - bash
+      - -c
+      - |
+        airflow db migrate
+        airflow users create --username admin --password admin \
+          --firstname Admin --lastname User --role Admin \
+          --email admin@olist.com || true
+        airflow scheduler &
+        exec airflow webserver
+    networks:
+      - bigdata-net
+
+volumes:
+  airflow_db:
+
+networks:
+  bigdata-net:
+    external: true
+    name: bigdata-net

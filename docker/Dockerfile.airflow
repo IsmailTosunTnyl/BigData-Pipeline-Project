@@ -1,0 +1,11 @@
+FROM apache/airflow:2.10.5
+
+# Static docker CLI so DAG tasks can `docker exec` into the existing
+# spark containers through the mounted /var/run/docker.sock.
+# $(uname -m) resolves to aarch64/x86_64, matching the download dir names.
+USER root
+RUN curl -fsSL "https://download.docker.com/linux/static/stable/$(uname -m)/docker-27.5.1.tgz" -o /tmp/docker.tgz \
+    && tar -xzf /tmp/docker.tgz -C /tmp \
+    && mv /tmp/docker/docker /usr/local/bin/docker \
+    && rm -rf /tmp/docker /tmp/docker.tgz
+USER airflow
