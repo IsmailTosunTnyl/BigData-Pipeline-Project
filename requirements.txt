@@ -1,0 +1,7 @@
+pyspark==3.3.0
+kagglehub>=0.3.0
+pyhive[hive]==0.7.0
+thrift==0.20.0
+thrift-sasl==0.4.3
+# Phase 3 (optional on host — also installed in Dockerfile.airflow)
+# dbt-spark[PyHive]==1.8.0

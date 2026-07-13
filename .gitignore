@@ -1,3 +1,7 @@
+# Secrets / local env (never commit)
+.env
+.env.local
+
 # Downloaded dataset (do not commit)
 data/raw/
 data/*.csv
@@ -21,4 +25,10 @@ Thumbs.db
 # Spark output
 *.crc
 _SUCCESS
+
+# Airflow / dbt
+airflow/logs/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
 
