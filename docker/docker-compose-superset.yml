@@ -1,5 +1,3 @@
-version: '3.8'
-
 # Apache Superset for Olist Big Data Pipeline
 # Web UI: http://localhost:8088
 # Login:  admin / admin
@@ -47,6 +45,8 @@ services:
       SUPERSET_SECRET_KEY: "olist-bigdata-secret-change-in-prod"
       SUPERSET_LOAD_EXAMPLES: "no"
       PYTHONPATH: /app/pythonpath
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py:ro
     depends_on:
       superset-db:
         condition: service_healthy

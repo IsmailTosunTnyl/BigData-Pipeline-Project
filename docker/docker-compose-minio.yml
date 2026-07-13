@@ -1,8 +1,6 @@
-version: '3.8'
-
 # MinIO Infrastructure for Olist Big Data Pipeline
 # API:     http://localhost:9000  (S3-compatible endpoint)
-# Console: http://localhost:9001  (Web UI — login: minioadmin / minioadmin)
+# Console: http://localhost:9001  (Web UI ? login: minioadmin / minioadmin)
 # Bucket:  olist-data
 
 services:
@@ -12,7 +10,7 @@ services:
     hostname: minio
     restart: unless-stopped
     ports:
-      - "9000:9000"   # S3 API
+      - "9002:9000"   # S3 API (host 9002 to avoid HDFS port conflict)
       - "9001:9001"   # Console
     volumes:
       - minio_data:/data

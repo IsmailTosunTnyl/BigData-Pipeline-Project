@@ -1,5 +1,6 @@
-# Downloaded dataset (do not commit)
+# Downloaded dataset and generated outputs (do not commit)
 data/raw/
+data/processed/
 data/*.csv
 
 # Python
@@ -8,6 +9,13 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+
+# Spark / Hive local metadata
+*.crc
+_SUCCESS
+metastore_db/
+spark-warehouse/
+derby.log
 
 # IDE
 .idea/
@@ -18,7 +26,8 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Spark output
-*.crc
-_SUCCESS
-
+# Logs and Airflow
+airflow/logs/
+dbt_project/logs/
+dbt_project/target/
+dbt_project/.user.yml
