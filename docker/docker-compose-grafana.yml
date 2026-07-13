@@ -1,0 +1,34 @@
+# Grafana — pipeline OBSERVABILITY (not BI; that's Superset's job).
+#
+#   Web UI: http://localhost:13000  (admin / admin)
+#
+# Datasources and the "Olist Pipeline Observability" dashboard are
+# provisioned from ../grafana/provisioning, so the container comes up fully
+# configured: layer row counts, data freshness, and Airflow DAG run history
+# straight from the Airflow metadata database.
+
+services:
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    hostname: grafana
+    restart: unless-stopped
+    ports:
+      - "13000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - bigdata-net
+
+volumes:
+  grafana_data:
+
+networks:
+  bigdata-net:
+    external: true
+    name: bigdata-net

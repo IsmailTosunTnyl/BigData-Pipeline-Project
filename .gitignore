@@ -22,3 +22,12 @@ Thumbs.db
 *.crc
 _SUCCESS
 
+
+# Phase 2/3 additions
+docker/jars/*.jar
+docker/.env
+dbt/olist_warehouse/target/
+dbt/olist_warehouse/logs/
+dbt/olist_warehouse/dbt_packages/
+airflow/logs/
+dbt/olist_warehouse/profiles/.user.yml

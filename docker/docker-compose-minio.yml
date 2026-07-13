@@ -1,9 +1,7 @@
-version: '3.8'
-
 # MinIO Infrastructure for Olist Big Data Pipeline
-# API:     http://localhost:9000  (S3-compatible endpoint)
-# Console: http://localhost:9001  (Web UI — login: minioadmin / minioadmin)
-# Bucket:  olist-data
+# API:     http://localhost:19001 (S3-compatible endpoint)
+# Console: http://localhost:19002 (Web UI — login: minioadmin / minioadmin)
+# Bucket:  olist-lake
 
 services:
   minio:
@@ -12,8 +10,8 @@ services:
     hostname: minio
     restart: unless-stopped
     ports:
-      - "9000:9000"   # S3 API
-      - "9001:9001"   # Console
+      - "19001:9000"  # S3 API (host 19001; 9000 taken on this host)
+      - "19002:9001"  # Console (host 19002)
     volumes:
       - minio_data:/data
     environment:
@@ -38,9 +36,8 @@ services:
     entrypoint: >
       /bin/sh -c "
         /usr/bin/mc alias set myminio http://minio:9000 minioadmin minioadmin;
-        /usr/bin/mc mb myminio/olist-data --ignore-existing;
-        /usr/bin/mc anonymous set public myminio/olist-data;
-        echo 'Bucket olist-data is ready.';
+        /usr/bin/mc mb myminio/olist-lake --ignore-existing;
+        echo 'Bucket olist-lake is ready.';
         exit 0;
       "
     networks:

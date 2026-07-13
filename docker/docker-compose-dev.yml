@@ -1,5 +1,3 @@
-version: '3.8'
-
 # Development environment container
 # Contains Python, PySpark, and all project dependencies.
 # Mount the project directory so you can edit locally and run inside the container.

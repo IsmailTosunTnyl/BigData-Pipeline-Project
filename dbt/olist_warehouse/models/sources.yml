@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      1:1 copy of the bronze Parquet files (MinIO lake), loaded by
+      warehouse/load_bronze_to_raw.py. No cleaning has happened yet —
+      duplicates and quirks of the source data are still present here
+      by design; fixing them is the silver layer's job.
+    schema: raw
+    tables:
+      - name: orders
+        description: Order lifecycle — one row per order (status + timestamps).
+      - name: order_items
+        description: One row per item within an order (product, seller, price, freight).
+      - name: order_payments
+        description: One row per payment record; an order can have several.
+      - name: order_reviews
+        description: Customer reviews; contains duplicate review_ids and multiple reviews per order.
+      - name: customers
+        description: One row per order-customer; customer_unique_id identifies the actual person.
+      - name: sellers
+        description: Marketplace sellers with location.
+      - name: products
+        description: Product catalog; column names contain source typos (e.g. "lenght").
+      - name: geolocation
+        description: ZIP prefix -> lat/lng; heavily duplicated (~26% exact duplicate rows).
+      - name: product_category_translation
+        description: Portuguese -> English category names; misses a few categories.

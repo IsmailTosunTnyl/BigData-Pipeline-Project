@@ -1,0 +1,28 @@
+apiVersion: 1
+
+datasources:
+  - name: Olist Warehouse
+    uid: olist-warehouse
+    type: postgres
+    access: proxy
+    url: warehouse-db:5432
+    database: olist
+    user: olist
+    secureJsonData:
+      password: olist
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500
+
+  - name: Airflow Metadata
+    uid: airflow-meta
+    type: postgres
+    access: proxy
+    url: airflow-db:5432
+    database: airflow
+    user: airflow
+    secureJsonData:
+      password: airflow
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500

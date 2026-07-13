@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: olist
+    folder: Olist Pipeline
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

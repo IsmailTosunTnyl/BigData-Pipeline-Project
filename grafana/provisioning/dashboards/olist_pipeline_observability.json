@@ -1,0 +1,229 @@
+{
+  "title": "Olist Pipeline Observability",
+  "uid": "olist-pipeline-obs",
+  "tags": [
+    "olist",
+    "pipeline"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Data Freshness (last bronze ingest)",
+      "type": "stat",
+      "datasource": {
+        "uid": "olist-warehouse"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select max(_ingested_at) as \"last ingest\" from raw.orders"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Gold: fact_orders rows",
+      "type": "stat",
+      "datasource": {
+        "uid": "olist-warehouse"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select count(*) as rows from gold.fact_orders"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Last DAG run state",
+      "type": "stat",
+      "datasource": {
+        "uid": "airflow-meta"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select state from dag_run where dag_id='olist_medallion' order by start_date desc limit 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "background"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "success": {
+                  "color": "green",
+                  "index": 0
+                },
+                "failed": {
+                  "color": "red",
+                  "index": 1
+                },
+                "running": {
+                  "color": "blue",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Last DAG run duration (s)",
+      "type": "stat",
+      "datasource": {
+        "uid": "airflow-meta"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select extract(epoch from (end_date - start_date)) as duration from dag_run where dag_id='olist_medallion' and end_date is not null order by start_date desc limit 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Row counts per medallion layer",
+      "type": "table",
+      "datasource": {
+        "uid": "olist-warehouse"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select 'raw (bronze copy)' as layer, 'orders' as tbl, count(*) as rows from raw.orders union all select 'raw (bronze copy)', 'order_items', count(*) from raw.order_items union all select 'raw (bronze copy)', 'geolocation', count(*) from raw.geolocation union all select 'silver', 'stg_orders', count(*) from silver.stg_orders union all select 'silver', 'stg_order_reviews (deduped)', count(*) from silver.stg_order_reviews union all select 'silver', 'stg_geolocation (deduped)', count(*) from silver.stg_geolocation union all select 'gold', 'fact_orders', count(*) from gold.fact_orders union all select 'gold', 'fact_order_items', count(*) from gold.fact_order_items union all select 'gold', 'fact_payments', count(*) from gold.fact_payments order by 1, 2"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "DAG task durations (latest runs)",
+      "type": "table",
+      "datasource": {
+        "uid": "airflow-meta"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select ti.task_id, ti.state, round(ti.duration::numeric, 1) as duration_s, ti.start_date from task_instance ti where ti.dag_id='olist_medallion' order by ti.start_date desc nulls last limit 20"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "DAG run history",
+      "type": "table",
+      "datasource": {
+        "uid": "airflow-meta"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select run_id, state, run_type, start_date, end_date, round(extract(epoch from (end_date - start_date))::numeric, 1) as duration_s from dag_run where dag_id='olist_medallion' order by start_date desc limit 20"
+        }
+      ]
+    }
+  ]
+}

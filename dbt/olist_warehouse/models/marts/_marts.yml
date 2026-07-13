@@ -1,0 +1,85 @@
+version: 2
+
+# Gold layer contracts: surrogate/natural keys stay unique, and every fact
+# row must point at an existing dimension row (referential integrity of the
+# star schema is *tested*, not assumed).
+
+models:
+  - name: dim_date
+    description: Calendar dimension, one row per day (2016-2018).
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+
+  - name: dim_customers
+    description: Customer dimension; customer_unique_id identifies the person.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: dim_sellers
+    description: Seller dimension.
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+
+  - name: dim_products
+    description: Product dimension with resolved English category names.
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: category_name
+        tests: [not_null]
+
+  - name: fact_order_items
+    description: Item-grain fact (one row per order line).
+    columns:
+      - name: order_item_key
+        tests: [unique, not_null]
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: seller_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sellers')
+              field: seller_id
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: order_date_key
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+  - name: fact_orders
+    description: Order-grain fact with delivery + payment metrics.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: order_date_key
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+  - name: fact_payments
+    description: Payment-grain fact (one row per payment record).
+    columns:
+      - name: payment_key
+        tests: [unique, not_null]
+      - name: order_id
+        tests: [not_null]

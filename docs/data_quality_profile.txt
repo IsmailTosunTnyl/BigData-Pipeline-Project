@@ -1,0 +1,58 @@
+=== 1. Exact duplicate rows per table ===
+ table_name  | duplicate_rows | total_rows 
+-------------+----------------+------------
+ geolocation |         261831 |    1000163
+ orders      |              0 |      99441
+ order_items |              0 |     112650
+ customers   |              0 |      99441
+(4 rows)
+
+
+=== 2. Reviews: duplicate keys ===
+ total_reviews | review_ids_on_multiple_orders | orders_with_multiple_reviews 
+---------------+-------------------------------+------------------------------
+         99224 |                           789 |                          547
+(1 row)
+
+
+=== 3. Geolocation: rows vs unique ZIP prefixes ===
+ total_rows | unique_zip_prefixes 
+------------+---------------------
+    1000163 |               19015
+(1 row)
+
+
+=== 4. Null rates in analytically relevant columns ===
+ orders_without_delivery_date | orders_without_approval | products_without_category | reviews_without_comment 
+------------------------------+-------------------------+---------------------------+-------------------------
+                         2965 |                     160 |                       610 |                   58247
+(1 row)
+
+
+=== 5. Referential integrity of the raw data ===
+ items_with_unknown_product | items_with_unknown_order | orders_with_unknown_customer | products_with_untranslated_category 
+----------------------------+--------------------------+------------------------------+-------------------------------------
+                          0 |                        0 |                            0 |                                  13
+(1 row)
+
+
+=== 6. Customer identity: order-scoped ids vs real people ===
+ customer_ids | unique_people | repeat_purchase_aliases 
+--------------+---------------+-------------------------
+        99441 |         96096 |                    3345
+(1 row)
+
+
+=== 7. Order status distribution ===
+ order_status | orders 
+--------------+--------
+ delivered    |  96478
+ shipped      |   1107
+ canceled     |    625
+ unavailable  |    609
+ invoiced     |    314
+ processing   |    301
+ created      |      5
+ approved     |      2
+(8 rows)
+

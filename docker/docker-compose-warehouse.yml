@@ -1,0 +1,40 @@
+# Analytical warehouse for the medallion architecture.
+#
+# PostgreSQL holds the silver (cleaned) and gold (star schema) layers that
+# dbt builds on top of the bronze Parquet files in MinIO. At Olist scale
+# (~1.5 M rows) Postgres is right-sized and keeps the stack easy to run and
+# reason about; because all transformations live in dbt, swapping in a
+# heavier analytical engine (Apache Doris, ClickHouse) later only means
+# changing the dbt adapter + connection, not rewriting the pipeline.
+#
+# Host access (psql):  localhost:15432, db/user/pass: olist / olist / olist
+
+services:
+  warehouse-db:
+    image: postgres:15-alpine
+    container_name: warehouse-db
+    hostname: warehouse-db
+    restart: unless-stopped
+    ports:
+      - "15432:5432"  # host 15432; 5432 kept free for other local Postgres
+    environment:
+      POSTGRES_DB: olist
+      POSTGRES_USER: olist
+      POSTGRES_PASSWORD: olist
+    volumes:
+      - warehouse_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olist"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bigdata-net
+
+volumes:
+  warehouse_db:
+
+networks:
+  bigdata-net:
+    external: true
+    name: bigdata-net

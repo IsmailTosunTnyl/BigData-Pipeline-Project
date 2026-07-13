@@ -207,13 +207,13 @@ class Superset:
         print(f"[+] database '{DATABASE_NAME}' created (id={db_id})")
         return db_id
 
-    def ensure_dataset(self, db_id, table_name, sql=None):
+    def ensure_dataset(self, db_id, table_name, sql=None, schema="default"):
         # scope the lookup to our database + schema so a same-named dataset
         # on another connection is never picked up by mistake
         ds_id = self.find_one(
             "dataset", "table_name", table_name,
             extra_filters=[{"col": "database", "opr": "rel_o_m", "value": db_id},
-                           {"col": "schema", "opr": "eq", "value": "default"}])
+                           {"col": "schema", "opr": "eq", "value": schema}])
         if ds_id:
             if sql:
                 # keep virtual dataset definitions in sync on re-runs
@@ -224,7 +224,7 @@ class Superset:
             else:
                 print(f"[=] dataset '{table_name}' exists (id={ds_id})")
             return ds_id
-        payload = {"database": db_id, "schema": "default",
+        payload = {"database": db_id, "schema": schema,
                    "table_name": table_name}
         if sql:
             payload["sql"] = sql.strip()
@@ -257,11 +257,11 @@ class Superset:
             print(f"[+] chart '{spec['slice_name']}' created (id={chart_id})")
         return chart_id
 
-    def ensure_dashboard(self, chart_ids):
-        dash_id = self.find_one("dashboard", "dashboard_title", DASHBOARD_TITLE)
-        position = self.build_position(chart_ids)
+    def ensure_dashboard(self, title, charts, chart_ids):
+        dash_id = self.find_one("dashboard", "dashboard_title", title)
+        position = self.build_position(title, charts, chart_ids)
         body = {
-            "dashboard_title": DASHBOARD_TITLE,
+            "dashboard_title": title,
             "published": True,
             "position_json": json.dumps(position),
         }
@@ -275,25 +275,25 @@ class Superset:
             dash_id = r.json()["id"]
             print(f"[+] dashboard created (id={dash_id})")
         # attach every chart to the dashboard
-        for spec, chart_id in zip(CHARTS, chart_ids):
+        for spec, chart_id in zip(charts, chart_ids):
             r = self.s.put(f"{self.base}/api/v1/chart/{chart_id}",
                            json={"dashboards": [dash_id]})
             r.raise_for_status()
         return dash_id
 
     @staticmethod
-    def build_position(chart_ids):
-        """Simple grid: full-width first chart, then two charts per row."""
+    def build_position(title, charts, chart_ids):
+        """Simple grid layout driven by each chart's width/height spec."""
         pos = {
             "DASHBOARD_VERSION_KEY": "v2",
             "ROOT_ID": {"type": "ROOT", "id": "ROOT_ID", "children": ["GRID_ID"]},
             "GRID_ID": {"type": "GRID", "id": "GRID_ID",
                         "children": [], "parents": ["ROOT_ID"]},
             "HEADER_ID": {"id": "HEADER_ID", "type": "HEADER",
-                          "meta": {"text": DASHBOARD_TITLE}},
+                          "meta": {"text": title}},
         }
         row_no, col_used = 0, 12  # force a new row for the first chart
-        for spec, chart_id in zip(CHARTS, chart_ids):
+        for spec, chart_id in zip(charts, chart_ids):
             width = spec["width"]
             if col_used + width > 12:
                 row_no += 1
@@ -330,7 +330,7 @@ def main():
         dataset_ids[name] = ss.ensure_dataset(db_id, name, sql=sql)
 
     chart_ids = [ss.ensure_chart(spec, dataset_ids) for spec in CHARTS]
-    dash_id = ss.ensure_dashboard(chart_ids)
+    dash_id = ss.ensure_dashboard(DASHBOARD_TITLE, CHARTS, chart_ids)
 
     print(f"\nDone. Dashboard: {SUPERSET_URL}/superset/dashboard/{dash_id}/")
 

@@ -8,13 +8,27 @@ The project is developed in stages. Each stage adds a new layer to the pipeline.
 
 ---
 
-## 📄 Phase 1 Report
+## 📄 Project Documentation
 
-Phase 1 is implemented and verified end-to-end. The full write-up — architecture,
-technology rationale, ingest metrics, dashboard findings, and reproduction guide:
+All three phases are implemented and verified end-to-end.
 
-- **[reports/REPORT.md](reports/REPORT.md)** — markdown version (renders on GitHub)
-- **[reports/Phase1_Report.pdf](reports/Phase1_Report.pdf)** — PDF version
+| Doc | What's inside |
+|---|---|
+| [reports/REPORT.md](reports/REPORT.md) · [PDF](reports/Phase1_Report.pdf) | Phase 1 report (Spark → HDFS → Superset) |
+
+### Architecture (Phases 2+3 — current)
+
+```
+                        [ Apache Airflow — olist_medallion DAG ]
+                        ingest_bronze → load_raw → dbt_build → refresh_superset
+
+[Olist CSVs] → [Spark] → [MinIO · BRONZE Parquet] → [Postgres warehouse]
+                                                        ├─ raw    (1:1 bronze copy)
+                                                        ├─ SILVER (dbt: cleaned, deduped, tested)
+                                                        └─ GOLD   (dbt: star schema + reporting views)
+                                                                    ├→ [Superset — business analytics]
+                                                                    └→ [Grafana — pipeline observability]
+```
 
 ---
 

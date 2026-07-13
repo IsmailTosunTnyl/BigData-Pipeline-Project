@@ -1,0 +1,18 @@
+# Connection profile, kept in-repo so the project is runnable anywhere:
+#   dbt build --project-dir dbt/olist_warehouse --profiles-dir dbt/olist_warehouse/profiles
+#
+# Defaults target the docker network; override via env vars for host runs:
+#   WAREHOUSE_HOST=localhost WAREHOUSE_PORT=15432 dbt build ...
+
+olist_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'warehouse-db') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5432') | as_number }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'olist') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD', 'olist') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'olist') }}"
+      schema: public
+      threads: 4

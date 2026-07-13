@@ -1,0 +1,107 @@
+# Apache Airflow — the pipeline orchestrator (Phase 3).
+#
+#   Web UI:  http://localhost:18081   (admin / admin)
+#
+# Design notes:
+#   * LocalExecutor + one scheduler is right-sized for a single-machine
+#     course project; the DAG's parallelism comes from Spark, not Airflow.
+#   * The repo is mounted read-only at /opt/airflow/repo — tasks read code
+#     from it but write artifacts to /tmp or external systems only.
+#   * The Docker socket is mounted so the ingest task can launch a
+#     spark-submit container (DockerOperator); DOCKER_GID in docker/.env
+#     must match the host's docker group (see scripts/setup_airflow_env.sh).
+
+x-airflow-common: &airflow-common
+  build:
+    context: ../airflow
+  image: olist-airflow:latest
+  user: "50000:0"
+  group_add:
+    - "${DOCKER_GID:?run scripts/setup_airflow_env.sh first}"
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__FERNET_KEY: ""
+    AIRFLOW__WEBSERVER__SECRET_KEY: "olist-airflow-secret"
+    AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "10"
+    # passed through to the DAG so DockerOperator can bind-mount the repo
+    HOST_REPO_DIR: "${HOST_REPO_DIR:?run scripts/setup_airflow_env.sh first}"
+  volumes:
+    - ../airflow/dags:/opt/airflow/dags:ro
+    - ../:/opt/airflow/repo:ro
+    - airflow_logs:/opt/airflow/logs
+    - /var/run/docker.sock:/var/run/docker.sock
+  depends_on:
+    airflow-db:
+      condition: service_healthy
+  networks:
+    - bigdata-net
+
+services:
+  airflow-db:
+    image: postgres:15-alpine
+    container_name: airflow-db
+    hostname: airflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+    volumes:
+      - airflow_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bigdata-net
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow-init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username admin --password admin \
+          --firstname Admin --lastname User \
+          --role Admin --email admin@olist.com || true
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow-webserver
+    command: webserver
+    restart: unless-stopped
+    ports:
+      - "18081:8080"  # host 18081; 8080 taken on this host
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow-scheduler
+    command: scheduler
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  airflow_db:
+  airflow_logs:
+
+networks:
+  bigdata-net:
+    external: true
+    name: bigdata-net

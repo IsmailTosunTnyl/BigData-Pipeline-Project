@@ -1,0 +1,29 @@
+# dbt project for the Olist analytical warehouse.
+#
+# Medallion mapping:
+#   bronze  = Parquet in MinIO (landed by Spark, loaded 1:1 into the `raw` schema)
+#   silver  = models/staging  -> schema `silver`  (cleaned, deduplicated, typed)
+#   gold    = models/marts    -> schema `gold`    (star schema + reporting views)
+
+name: olist_warehouse
+version: "1.0.0"
+profile: olist_warehouse
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+target-path: target
+clean-targets: [target, dbt_packages]
+
+models:
+  olist_warehouse:
+    staging:
+      +materialized: table
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold
+      reporting:
+        # thin, always-fresh views over the star schema; one per business question
+        +materialized: view
