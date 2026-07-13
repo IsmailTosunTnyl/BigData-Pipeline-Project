@@ -15,6 +15,7 @@ services:
     image: bde2020/spark-master:3.3.0-hadoop3.3
     container_name: spark-master
     hostname: spark-master
+    restart: unless-stopped
     ports:
       - "8080:8080"
       - "7077:7077"
@@ -29,6 +30,7 @@ services:
     image: bde2020/spark-worker:3.3.0-hadoop3.3
     container_name: spark-worker-1
     hostname: spark-worker-1
+    restart: unless-stopped
     environment:
       <<: *spark-env
       SPARK_MASTER: spark://spark-master:7077
@@ -41,10 +43,15 @@ services:
       - bigdata-net
 
   # ThriftServer runs in local mode — no worker needed, always gets resources
+  # restart policy matters most here: the thriftserver JVM is the kernel's
+  # favourite OOM victim when a pipeline run raises memory pressure, and
+  # without a policy it stays down silently (bitten twice — see
+  # reports/airflow_notes.md §5).
   spark-thriftserver:
     image: bde2020/spark-master:3.3.0-hadoop3.3
     container_name: spark-thriftserver
     hostname: spark-thriftserver
+    restart: unless-stopped
     user: "0"
     ports:
       - "10000:10000"
@@ -55,6 +62,7 @@ services:
     command:
       - |
         sleep 15
+        cd /catalog
         /spark/bin/spark-submit \
           --class org.apache.spark.sql.hive.thriftserver.HiveThriftServer2 \
           --master local[2] \
@@ -64,9 +72,18 @@ services:
           --conf spark.hadoop.fs.defaultFS=hdfs://namenode:9000
     depends_on:
       - spark-master
-    volumes: *spark-volumes
+    volumes:
+      - ..:/app
+      # Derby metastore lives in the working dir (`cd /catalog` above).
+      # A named volume keeps the table catalog across container
+      # recreations — otherwise registered/dbt-built tables are forgotten
+      # while their HDFS data dirs remain, and re-creation collides.
+      - thrift_catalog:/catalog
     networks:
       - bigdata-net
+
+volumes:
+  thrift_catalog:
 
 networks:
   bigdata-net:
