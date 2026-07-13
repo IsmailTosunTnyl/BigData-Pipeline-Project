@@ -112,6 +112,24 @@ orkestrasyonun değerini gösteriyor:
    kurulu olduğu için kimse sorgu atmamış, arıza görünmez kalmıştı.
    Zincirin her halkasını her koşuda doğrulayan bir DAG, bu tür sessiz
    arızaları ilk koşuda yüzeye çıkarır.
+3. **OOM tekrarladı → kalıcı çözüm.** Bir sonraki koşuda thriftserver,
+   pipeline task'ı koşarken (bellek baskısı en yüksekken) yeniden
+   OOM-killed oldu. Tek seferlik `docker start` yerine iki kalıcı önlem
+   alındı: spark servislerine `restart: unless-stopped` eklendi
+   (OOM sonrası ~1 dk'da kendiliğinden döner) ve `register_tables` task'ı
+   başlamadan önce beeline `SELECT 1` ile thriftserver'ın hazır olmasını
+   bekleyen bir döngü kazandı (maks 5 dk). Ders: orkestrasyon, bağımlı
+   servislerin *geçici* yokluğunu tolere etmeli; kalıcı yokluğu ise
+   görünür kılmalı.
+4. **Ephemeral katalog + kalıcı veri = çarpışma.** Thriftserver yeniden
+   yaratılınca container içindeki Derby kataloğu silindi; `register_tables`
+   her şeyi yeniden kurdu ama dbt'nin CTAS'ı, HDFS'te önceki koşudan kalan
+   `/olist/gold/*` dizinlerine çarptı ("associated location already
+   exists"). Bu arada opsiyonel `dbt_run` task'ının non-blocking tasarımı
+   tam planlandığı gibi çalıştı: dbt içten düştü, pipeline yeşil kaldı,
+   arıza logda görünür kaldı. Kalıcı çözüm: katalog artık
+   `thrift_catalog` named volume'unda (`cd /catalog`) — katalog ile veri
+   dizinleri bir daha birbirinden kopamaz.
 
 ## 6. Çalıştırma
 
