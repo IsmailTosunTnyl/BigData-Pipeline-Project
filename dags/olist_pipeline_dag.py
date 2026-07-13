@@ -17,6 +17,10 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 
+# `docker run -v` paths are resolved by the docker daemon on the HOST,
+# not inside the Airflow container — hence the absolute host path.
+REPO_ON_HOST = "/Users/kaan/Desktop/BigData-Pipeline-Project"
+
 # Fails the run if the smallest star table is empty — catches "pipeline
 # succeeded but wrote nothing" and "tables not registered" alike.
 VERIFY_SQL = """
@@ -34,7 +38,9 @@ SELECT MIN(cnt) FROM (
 with DAG(
     dag_id="olist_pipeline",
     description="Olist CSVs -> Spark layered pipeline -> star schema -> verify",
-    schedule=None,  # triggered manually from the UI for the demo
+    # Daily in "production"; catchup=False so unpausing does not backfill
+    # old intervals. Manual triggers from the UI still work for the demo.
+    schedule="@daily",
     start_date=datetime(2026, 7, 1),
     catchup=False,
     default_args={
@@ -83,4 +89,20 @@ with DAG(
         ),
     )
 
-    spark_ingest_and_transform >> register_tables >> verify_star_layer
+    # Optional dbt step (Phase 3 PoC): rebuilds the gold models and runs the
+    # dbt tests via the throwaway olist-dbt container (`dbt build` = run +
+    # test). The `|| echo` makes it non-blocking on purpose: dbt is additive
+    # here — the star schema Superset uses is already verified upstream, so
+    # an experimental dbt failure should not turn the whole run red.
+    dbt_run = BashOperator(
+        task_id="dbt_run",
+        bash_command=(
+            "docker run --rm --network bigdata-net "
+            "-e DBT_THRIFT_HOST=spark-thriftserver "
+            f"-v {REPO_ON_HOST}/dbt_project:/usr/app "
+            "olist-dbt:latest build --profiles-dir . "
+            "|| echo 'WARNING: optional dbt step failed (non-blocking)'"
+        ),
+    )
+
+    spark_ingest_and_transform >> register_tables >> verify_star_layer >> dbt_run
