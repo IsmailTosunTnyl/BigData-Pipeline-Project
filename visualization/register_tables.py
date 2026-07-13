@@ -34,6 +34,15 @@ TABLES = [
 # Partitioned tables need their partitions discovered after registration.
 PARTITIONED = {"fact_order_items"}
 
+# Medallion schemas for the dbt PoC: bronze=raw, silver=cleaned. Only the
+# tables dbt actually reads are registered. gold is created as a database
+# with an HDFS location so dbt-managed tables land in HDFS instead of the
+# thriftserver's container-local warehouse dir.
+MEDALLION_SOURCES = {
+    "bronze": ("raw", ["customers", "orders", "order_items"]),
+    "silver": ("cleaned", ["customers", "orders", "order_items"]),
+}
+
 
 def build_statements(base_uri):
     statements = []
@@ -44,6 +53,14 @@ def build_statements(base_uri):
         )
         if table in PARTITIONED:
             statements.append(f"MSCK REPAIR TABLE {table}")
+    for schema, (layer, tables) in MEDALLION_SOURCES.items():
+        statements.append(f"CREATE DATABASE IF NOT EXISTS {schema}")
+        for table in tables:
+            statements.append(
+                f"CREATE TABLE IF NOT EXISTS {schema}.{table} "
+                f"USING PARQUET LOCATION '{base_uri}/{layer}/{table}'"
+            )
+    statements.append(f"CREATE DATABASE IF NOT EXISTS gold LOCATION '{base_uri}/gold'")
     statements.append("SHOW TABLES")
     return statements
 

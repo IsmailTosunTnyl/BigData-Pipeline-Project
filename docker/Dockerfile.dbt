@@ -1,0 +1,9 @@
+# Minimal dbt runner for the Phase 3 PoC. Not a long-running service:
+# invoked with `docker run --rm` (locally and from the Airflow DAG), talks
+# to the existing spark-thriftserver over the Thrift protocol.
+FROM python:3.11-slim
+
+RUN pip install --no-cache-dir "dbt-spark[PyHive]==1.9.2"
+
+WORKDIR /usr/app
+ENTRYPOINT ["dbt"]
