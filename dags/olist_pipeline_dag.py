@@ -70,9 +70,18 @@ with DAG(
     # sees them. Reuses the same script we run by hand; it shells out to
     # `docker exec spark-thriftserver beeline`, which works here because
     # the Airflow image has the docker CLI and the socket is mounted.
+    # The wait loop rides out a thriftserver restart: under memory pressure
+    # the kernel OOM-kills it, and with restart: unless-stopped it comes
+    # back within a minute — this task should wait, not fail.
     register_tables = BashOperator(
         task_id="register_tables",
-        bash_command="python3 /repo/visualization/register_tables.py",
+        bash_command=(
+            "for i in $(seq 1 30); do "
+            "docker exec spark-thriftserver /spark/bin/beeline "
+            "-u jdbc:hive2://localhost:10000 -e 'SELECT 1;' >/dev/null 2>&1 "
+            "&& break; echo 'waiting for thriftserver...'; sleep 10; done\n"
+            "python3 /repo/visualization/register_tables.py"
+        ),
     )
 
     # Data quality gate through the SAME interface Superset uses (Thrift),
