@@ -1,0 +1,18 @@
+# Olist dbt PoC (Phase 3) — limited scope by design: two star tables and one
+# mart are migrated to show the medallion mapping; the Spark pipeline remains
+# the system of record for bronze->silver.
+name: olist_dbt
+version: "1.0.0"
+profile: olist_spark
+model-paths: ["models"]
+
+models:
+  olist_dbt:
+    +file_format: parquet
+    # Target database is `gold` (from profiles.yml); the database was
+    # created with an HDFS LOCATION in visualization/register_tables.py.
+    gold:
+      +materialized: table
+    marts:
+      # Thin aggregation layer: views are enough, no storage cost.
+      +materialized: view

@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: gold_dim_customer
+    description: "Customer dimension built by dbt from the silver layer."
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+
+  - name: gold_fact_order_items
+    description: "Order-item fact built by dbt from the silver layer."
+    columns:
+      - name: order_id
+        tests:
+          - not_null

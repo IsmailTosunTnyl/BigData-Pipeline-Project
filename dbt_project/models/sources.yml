@@ -1,0 +1,23 @@
+version: 2
+
+# Medallion mapping of the existing pipeline layers (see reports/dbt_notes.md):
+#   bronze = /olist/raw     (CSVs as-is in Parquet, written by pipeline.py)
+#   silver = /olist/cleaned (deduplicated + validated, written by pipeline.py)
+#   gold   = dbt models below (star schema + marts)
+# In this PoC dbt builds only silver->gold; bronze->silver stays in Spark.
+sources:
+  - name: bronze
+    description: "RAW layer — Parquet copies of the source CSVs (no changes)."
+    schema: bronze
+    tables:
+      - name: customers
+      - name: orders
+      - name: order_items
+
+  - name: silver
+    description: "CLEANED layer — deduplicated, null-filtered, consistency-checked."
+    schema: silver
+    tables:
+      - name: customers
+      - name: orders
+      - name: order_items

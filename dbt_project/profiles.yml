@@ -1,0 +1,13 @@
+# Connection profile for the existing spark-thriftserver (no new service).
+# DBT_THRIFT_HOST: localhost when run from the host (port 10000 published),
+# spark-thriftserver when run inside the docker network (Airflow task).
+olist_spark:
+  target: dev
+  outputs:
+    dev:
+      type: spark
+      method: thrift
+      host: "{{ env_var('DBT_THRIFT_HOST', 'localhost') }}"
+      port: 10000
+      schema: gold
+      threads: 1
