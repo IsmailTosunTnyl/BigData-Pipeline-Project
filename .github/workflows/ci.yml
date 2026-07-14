@@ -37,6 +37,9 @@ jobs:
       - name: Generate synthetic bronze fixtures
         run: python scripts/generate_ci_fixtures.py /tmp/ci_bronze
 
+      - name: Create data lake directory
+        run: mkdir -p data/lake
+
       - name: dbt run
         working-directory: dbt_olist
         run: |
