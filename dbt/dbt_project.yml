@@ -1,0 +1,26 @@
+name: 'olist_pipeline'
+version: '1.0.0'
+config-version: 2
+
+profile: 'olist_spark'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  olist_pipeline:
+    bronze:
+      materialized: table
+    silver:
+      materialized: table
+    gold:
+      materialized: table

@@ -1,0 +1,14 @@
+services:
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-spark:1.7.0
+    container_name: dbt_core
+    entrypoint: ["tail", "-f", "/dev/null"]
+    volumes:
+      - ../dbt:/usr/app/dbt
+    working_dir: /usr/app/dbt
+    networks:
+      - bigdata-net
+
+networks:
+  bigdata-net:
+    external: true
