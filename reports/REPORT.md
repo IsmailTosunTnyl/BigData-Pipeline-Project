@@ -11,7 +11,7 @@ Server üzerinden Superset dashboard'una servis edilir. Zincirin tamamı
 Airflow'da günlük DAG olarak koşar; sonda opsiyonel bir dbt adımı gold
 modellerini kurup şema testlerini çalıştırır.
 
-## Faz 1 — Ingest, Temizlik, Görselleştirme
+## Pipeline — Ingest, Temizlik, Görselleştirme
 
 - 9 CSV açık şemalarla okunur, olduğu gibi Parquet'e çevrilir (RAW).
 - Temizlik kararları satır sayılarıyla loglanır (CLEANED):
@@ -24,9 +24,10 @@ modellerini kurup şema testlerini çalıştırır.
   ile katalogda. 7 iş sorusu `visualization/queries.sql`'de; dashboard
   Superset'te 7 chart + 2 KPI olarak kuruldu (Şekil 1).
 
-## Faz 3 — Orkestrasyon (Airflow) — STUDY 1-2
+## Orkestrasyon — Airflow
 
-**DAG:** `spark_ingest_and_transform >> register_tables >> verify_star_layer
+STUDY 1-2 sorularının cevapları bu bölümdedir. **DAG:**
+`spark_ingest_and_transform >> register_tables >> verify_star_layer
 >> dbt_run` (`@daily`, `catchup=False`; Şekil 2).
 
 - **Operator seçimi:** BashOperator + `docker exec` (docker.sock mount).
@@ -49,9 +50,10 @@ modellerini kurup şema testlerini çalıştırır.
   `verify_star_layer` her koşuda 7 tablonun boş olmadığını Superset'in
   kullandığı arayüzden (Thrift) doğrular.
 
-## Faz 3 — dbt (PoC) — STUDY 3
+## Dönüşüm Katmanı — dbt (PoC)
 
-dbt, dönüşümleri SQL SELECT olarak ifade eden bir **ELT** aracıdır: veri
+dbt (STUDY 3'ün konusu), dönüşümleri SQL SELECT olarak ifade eden bir
+**ELT** aracıdır: veri
 zaten depodadır (HDFS), dönüşümü depo motorunda (Thrift Server) çalıştırır;
 `pipeline.py` ise klasik **ETL**'dir (Spark'ta dönüştürüp yazar). Medallion
 eşlemesi: bronze=raw, silver=cleaned, gold=star — bronze/silver mevcut
