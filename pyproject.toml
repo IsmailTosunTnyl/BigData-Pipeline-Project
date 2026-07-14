@@ -1,0 +1,12 @@
+[project]
+name = "bigdata-pipeline-project"
+version = "0.1.0"
+description = "Big Data Pipeline Project"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyspark==3.3.0",
+    "kaggle>=1.6.0",
+    "dbt-core>=1.8,<2.0",
+    "dbt-spark[PyHive]>=1.8,<2.0",
+]
