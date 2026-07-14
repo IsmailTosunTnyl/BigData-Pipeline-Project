@@ -1,6 +1,6 @@
 # Olist Big Data Pipeline
 
-🔗 **[GitHub Repository](https://github.com/Bashkann/BigData-Pipeline-Project)**
+📄 **[Rapor (PDF) — Olist Big Data Pipeline](reports/screenshots/Olist-Big-Data-Pipeline-Rapor.pdf)**
 
 📊 **[Sunum (PDF) — Olist Big Data Pipeline](reports/screenshots/Olist-Big-Data-Pipeline-Sunum.pdf)**
 
@@ -110,7 +110,10 @@ tables) and amd64-under-Rosetta notes: [reports/experiments.md](reports/experime
     ├── cleaning_summary.md        # Pipeline'ın ürettiği temizlik özet tablosu
     ├── airflow_notes.md           # Airflow tasarım/operator notları (STUDY 1-2)
     ├── dbt_notes.md               # dbt / ETL-ELT / medallion notları (STUDY 3)
-    └── experiments.md             # Port, volume, warehouse, Rosetta deneyleri
+    ├── experiments.md             # Port, volume, warehouse, Rosetta deneyleri
+    └── screenshots/               # Proje görselleri ile teslim dosyaları
+        ├── Olist-Big-Data-Pipeline-Rapor.pdf
+        └── Olist-Big-Data-Pipeline-Sunum.pdf
 ```
 
 ## How to Run
