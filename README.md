@@ -1,5 +1,9 @@
 # Olist Big Data Pipeline
 
+🔗 **[GitHub Repository](https://github.com/Bashkann/BigData-Pipeline-Project)**
+
+📊 **[Sunum (PDF) — Olist Big Data Pipeline](reports/screenshots/Olist-Big-Data-Pipeline-Sunum.pdf)**
+
 End-to-end big data pipeline on the [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 (~100k orders, 9 CSV tables). Apache Spark builds a layered data lake
 (raw → cleaned → star) on HDFS or MinIO, the star schema is served to
@@ -69,6 +73,45 @@ schema tests, as a proof of concept. Design decisions and their trade-offs:
 
 Port mappings, volume mounts, `spark.sql.warehouse.dir` (managed vs external
 tables) and amd64-under-Rosetta notes: [reports/experiments.md](reports/experiments.md)
+
+## Project Structure
+
+```
+.
+├── data/                          # 9 Olist CSV'si buraya (git'e girmez, .gitkeep hariç)
+├── docker/                        # Tüm servislerin Docker Compose + Dockerfile'ları
+│   ├── docker-compose-hdfs.yml    # HDFS: namenode + datanode
+│   ├── docker-compose-spark.yml   # Spark master + worker + Thrift Server
+│   ├── docker-compose-superset.yml# Superset + Postgres + Redis
+│   ├── docker-compose-minio.yml   # MinIO (opsiyonel s3a backend)
+│   ├── docker-compose-airflow.yml # Airflow (LocalExecutor) + Postgres
+│   ├── Dockerfile.airflow         # Airflow imajı + docker CLI (docker exec köprüsü)
+│   ├── Dockerfile.dbt             # Kullan-at dbt-spark runner imajı
+│   └── Dockerfile.superset        # Superset + PyHive (Thrift bağlantısı)
+├── processing/
+│   ├── pipeline.py                # Ana pipeline: RAW→CLEANED→STAR, --storage hdfs|minio
+│   └── warehouse_experiment.py    # warehouse.dir deneyi (managed vs external tablo)
+├── visualization/
+│   ├── register_tables.py         # Star + medallion tablolarını Thrift kataloğuna kaydeder
+│   └── queries.sql                # 7 iş sorusunun SQL'i (Superset için)
+├── dags/
+│   └── olist_pipeline_dag.py      # Airflow DAG: ingest → register → verify → dbt
+├── dbt_project/                   # dbt PoC (medallion: bronze/silver/gold)
+│   ├── dbt_project.yml            # Proje + materialization ayarları
+│   ├── profiles.yml               # Thrift Server bağlantı profili
+│   └── models/
+│       ├── sources.yml            # bronze(raw) + silver(cleaned) kaynak tanımları
+│       ├── gold/                  # gold_dim_customer, gold_fact_order_items + testler
+│       └── marts/                 # mart_monthly_revenue (aylık ciro view'ı)
+├── scripts/
+│   └── setup_network.sh           # Ortak bigdata-net Docker network'ünü kurar
+└── reports/                       # Rapor, deney notları, temizlik özeti, screenshot'lar
+    ├── REPORT.md                  # Teslim raporu
+    ├── cleaning_summary.md        # Pipeline'ın ürettiği temizlik özet tablosu
+    ├── airflow_notes.md           # Airflow tasarım/operator notları (STUDY 1-2)
+    ├── dbt_notes.md               # dbt / ETL-ELT / medallion notları (STUDY 3)
+    └── experiments.md             # Port, volume, warehouse, Rosetta deneyleri
+```
 
 ## How to Run
 
