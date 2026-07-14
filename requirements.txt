@@ -1,0 +1,8 @@
+kaggle
+pandas
+pyarrow
+duckdb
+streamlit
+plotly
+pyspark
+tabulate

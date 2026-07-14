@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Tarih boyutu (2016-2018 arası her gün).
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+
+  - name: dim_customer
+    description: Müşteri boyutu (şehir, eyalet, posta kodu).
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: dim_seller
+    description: Satıcı boyutu.
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+
+  - name: dim_product
+    description: Ürün boyutu (kategori + boyutlar).
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: dim_geo
+    description: Coğrafi konum boyutu (zip prefix -> lat/lng).
+    columns:
+      - name: zip_prefix
+        tests: [unique, not_null]
+
+  - name: fact_order_items
+    description: Sipariş kalemi graininde ölçüm tablosu (fiyat, navlun, gelir).
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_id}
+      - name: seller_id
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_seller'), field: seller_id}
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_customer'), field: customer_id}
+      - name: purchase_date_key
+        tests:
+          - relationships: {to: ref('dim_date'), field: date_key}
+
+  - name: fact_orders
+    description: Sipariş graininde ölçüm tablosu (teslimat süresi).
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships: {to: ref('dim_customer'), field: customer_id}
+
+  - name: fact_payments
+    description: Ödeme graininde ölçüm tablosu.
+
+  - name: fact_reviews
+    description: Review graininde ölçüm tablosu.
+    columns:
+      - name: review_id
+        tests: [unique, not_null]

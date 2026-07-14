@@ -154,3 +154,147 @@ docker compose -f docker/docker-compose-superset.yml down
 docker compose -f docker/docker-compose-spark.yml down
 docker compose -f docker/docker-compose-hdfs.yml down
 ```
+
+---
+
+## Autonomous Pipeline + Visualization UI (extension)
+
+Beyond the base assignment, this fork adds an autonomous layer:
+
+- **`pipeline/run_pipeline.py`** — orchestrator: detects raw data changes via a
+  manifest, ingests with **Spark** (falls back to DuckDB if no Java 17), then
+  builds **silver** (cleaning/de-dup) and **gold** (star schema) layers.
+  Run once: `python -m pipeline.run_pipeline` · daemon: `--watch 30`
+- **`app/app.py`** — Streamlit UI: pick any table from any layer and charts are
+  generated automatically from inferred column types (time series, bars,
+  histograms, geo map). Includes ready-made dashboards for the 7 business
+  questions and a one-click / auto pipeline trigger.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/download_dataset.py
+.venv/bin/python -m pipeline.run_pipeline
+.venv/bin/streamlit run app/app.py     # http://localhost:8501
+```
+
+Data layout: `data/raw` (CSV) → `data/lake/bronze` → `silver` → `gold` (Parquet).
+
+### Real-time simulation (Kafka + Spark Structured Streaming)
+
+Historical orders are replayed into Kafka as if they were happening now, and a
+Spark Structured Streaming job maintains live windowed aggregates:
+
+```bash
+docker compose -f docker/docker-compose-kafka.yml up -d   # single-node KRaft broker
+# then use the "🔴 Canlı Akış" tab in the UI (one-click start/stop), or manually:
+python streaming/producer.py --eps 25                     # replay events to Kafka
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 python streaming/stream_job.py
+```
+
+Live snapshots land in `data/lake/streaming/` (`timeline`, `by_state`,
+`by_category`) and the UI auto-refreshes every 3 seconds.
+
+### Natural-language querying (local LLM)
+
+The "🤖 Akıllı Sorgu" tab turns a plain-language question into a read-only
+DuckDB SQL query over the star schema, runs it, and picks a chart — powered by
+a fully local model via [Ollama](https://ollama.com) (default: `qwen2.5-coder:3b`,
+structured JSON output). No API key, no data leaves the machine.
+
+```bash
+brew install ollama            # if not installed
+ollama pull qwen2.5-coder:3b   # ~2 GB
+# override with e.g. OLLAMA_MODEL=llama3.1 if you have more RAM
+```
+
+Guardrails allow a single `SELECT`/`WITH` statement only (DDL/DML is rejected).
+
+Two local models split the work: `qwen2.5-coder:3b` writes the SQL, `qwen2.5:3b`
+writes the Turkish commentary (override with `OLLAMA_MODEL` / `OLLAMA_INSIGHT_MODEL`).
+
+### Query-to-insight & automatic reporting
+
+- After every smart query, the result table is fed back to the local LLM which
+  returns a 2-3 sentence insight shown above the chart.
+- The **"📝 Raporu oluştur"** button (İş Soruları tab) runs all seven business
+  questions and produces a self-contained interactive HTML report plus a
+  Markdown version (`reports/auto_report.html`, `reports/REPORT_auto.md`),
+  each section annotated by the local LLM. CLI: `python app/report_gen.py [--no-llm]`.
+
+---
+
+## Phase 3 — Re-Construct The Data Pipeline
+
+Implemented as: **dbt** (star schema rebuild, medallion architecture) +
+**Apache Airflow** (orchestration) + **MinIO** (object storage) +
+**Superset** (connected to the dbt-built warehouse). Written STUDY answers,
+architectural decisions, and challenges are in
+[`reports/REPORT.md`](reports/REPORT.md).
+
+### dbt — star schema rebuilt as a dbt-duckdb project
+
+`dbt-core` doesn't yet support Python 3.14 (the main venv), so it lives in
+its own venv:
+
+```bash
+python3.11 -m venv .venv-dbt
+.venv-dbt/bin/pip install dbt-core dbt-duckdb
+
+cd dbt_olist
+../.venv-dbt/bin/dbt run  --profiles-dir .   # 25 models: 9 staging + 9 marts + 7 business
+../.venv-dbt/bin/dbt test --profiles-dir .   # 37 tests (unique/not_null/relationships)
+../.venv-dbt/bin/dbt docs generate --profiles-dir .   # lineage graph -> target/index.html
+```
+
+Sources read Spark's bronze Parquet directly (`models/staging/sources.yml`,
+external `read_parquet` locations); staging = silver (de-dup/cleaning),
+marts = gold (star schema), `marts/business` = the 7 business questions.
+Output lands in `data/lake/warehouse.duckdb`.
+
+### Apache Airflow — DAG orchestration
+
+Also its own venv (avoids dependency clashes with dbt/Spark):
+
+```bash
+python3.11 -m venv .venv-airflow
+AIRFLOW_VERSION=2.10.4; PYVER=3.11
+.venv-airflow/bin/pip install "apache-airflow==${AIRFLOW_VERSION}" \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYVER}.txt"
+
+export AIRFLOW_HOME=$(pwd)/airflow
+.venv-airflow/bin/airflow db migrate
+.venv-airflow/bin/airflow dags test olist_pipeline 2026-01-01   # run the whole DAG once, no scheduler needed
+```
+
+DAG (`airflow/dags/olist_pipeline_dag.py`): `ingest_bronze` (Spark, `BashOperator`)
+→ `dbt_run` → `dbt_test` → `refresh_dashboards` (`PythonOperator`, writes
+`reports/last_pipeline_run.json` + best-effort Superset health check).
+Operator choices, resource limits, and task boundaries are documented in the
+DAG's module docstring and in `reports/REPORT.md`.
+
+### MinIO — real object-storage write
+
+Lighter than the HDFS NameNode+DataNode pair for an 8 GB dev machine, and an
+equally valid option per the assignment ("HDFS or MinIO"):
+
+```bash
+bash scripts/setup_network.sh   # creates the shared bigdata-net network (once)
+docker compose -f docker/docker-compose-minio.yml up -d
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 .venv/bin/python processing/analysis.py \
+  --target s3a://olist-data/bronze
+```
+
+Verified: 9 tables / 18 objects / 54 MB written via Spark's `hadoop-aws:3.4.2`
+(must match the Hadoop client version bundled with the installed PySpark).
+Console: http://localhost:9001 (minioadmin/minioadmin).
+
+### Superset — connected to the dbt warehouse
+
+```bash
+docker compose -f docker/docker-compose-superset.yml up -d --build
+.venv/bin/python scripts/setup_superset.py   # provisions DB connection + 5 charts + dashboard via REST API
+```
+
+Connects via `duckdb-engine` directly to `data/lake/warehouse.duckdb`
+(mounted into the container) — no Spark ThriftServer/Hive needed.
+Dashboard: http://localhost:8088 (admin/admin).

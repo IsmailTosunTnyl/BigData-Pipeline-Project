@@ -1,0 +1,29 @@
+name: 'olist_dbt'
+version: '1.0.0'
+config-version: 2
+profile: 'olist_dbt'
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # Spark'ın yazdığı bronze Parquet dizinleri. Mutlak yol kullanılıyor çünkü
+  # bu view'lar dbt_olist/ dışından da (ör. Superset container'ı, farklı bir
+  # cwd'den) sorgulanabiliyor -- göreceli yol yalnızca dbt'nin çalıştırıldığı
+  # dizinden okunduğunda doğru çözümlenir.
+  bronze_dir: "/Users/vedatayaz/Downloads/Huawei/BigData-Pipeline-Project/data/lake/bronze"
+
+models:
+  olist_dbt:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+      business:
+        +materialized: view
+        +schema: business
