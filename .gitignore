@@ -41,6 +41,10 @@ Thumbs.db
 # Office/LibreOffice geçici kilit dosyaları
 ~$*
 
+# Sunum konuşma metinleri (yerel kalsın, GitHub'a gitmesin)
+presentation/sunum_metni.md
+presentation/sunum_metni_teknik.md
+
 # Spark output
 *.crc
 _SUCCESS
