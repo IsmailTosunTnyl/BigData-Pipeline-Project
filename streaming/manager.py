@@ -18,7 +18,9 @@ from pipeline.config import LAKE_DIR, PROJECT_ROOT
 STREAM_DIR = LAKE_DIR / "streaming"
 PID_FILE = STREAM_DIR / "pids.json"
 LOG_DIR = STREAM_DIR / "logs"
-JAVA17 = "/opt/homebrew/opt/openjdk@17"
+# Spark, Java 17 gerektirir. Varsayılan macOS/Homebrew yolu; farklı bir
+# sistemde JAVA_HOME ortam değişkeniyle override edilir.
+JAVA17 = os.environ.get("JAVA_HOME", "/opt/homebrew/opt/openjdk@17")
 
 COMPONENTS = {
     "producer": [sys.executable, "streaming/producer.py", "--eps", "25"],

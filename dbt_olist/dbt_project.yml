@@ -10,11 +10,12 @@ clean-targets:
   - "dbt_packages"
 
 vars:
-  # Spark'ın yazdığı bronze Parquet dizinleri. Mutlak yol kullanılıyor çünkü
-  # bu view'lar dbt_olist/ dışından da (ör. Superset container'ı, farklı bir
-  # cwd'den) sorgulanabiliyor -- göreceli yol yalnızca dbt'nin çalıştırıldığı
-  # dizinden okunduğunda doğru çözümlenir.
-  bronze_dir: "/Users/vedatayaz/Downloads/Huawei/BigData-Pipeline-Project/data/lake/bronze"
+  # Spark'ın yazdığı bronze Parquet dizinleri. Varsayılan göreceli yol, `dbt`
+  # her zaman dbt_olist/ dizininden çalıştırıldığı sürece (README'de belgeli
+  # kullanım) doğru çözümlenir. Farklı bir dizinden (ör. CI'nin geçici fixture
+  # klasörü) çalıştırılması gerektiğinde dbt'nin kendi --vars bayrağıyla
+  # override edilir: dbt run --vars '{bronze_dir: /tam/yol}'
+  bronze_dir: "../data/lake/bronze"
 
 models:
   olist_dbt:

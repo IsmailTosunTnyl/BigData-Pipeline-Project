@@ -38,6 +38,9 @@ streaming/*.log
 .DS_Store
 Thumbs.db
 
+# Office/LibreOffice geçici kilit dosyaları
+~$*
+
 # Spark output
 *.crc
 _SUCCESS

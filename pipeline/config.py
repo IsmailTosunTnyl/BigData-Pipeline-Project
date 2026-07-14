@@ -10,6 +10,7 @@ SILVER_DIR = LAKE_DIR / "silver"                 # temizlenmiş / de-dup
 GOLD_DIR = LAKE_DIR / "gold"                     # star schema (fact + dim)
 MANIFEST_PATH = LAKE_DIR / "manifest.json"       # otomasyonun durum dosyası
 DUCKDB_PATH = LAKE_DIR / "warehouse.duckdb"
+MODELS_DIR = LAKE_DIR / "models"                 # eğitilmiş ML modelleri (ör. teslimat gecikmesi)
 
 # CSV dosya adı -> kısa tablo adı
 RAW_TABLES = {

@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-07-14T11:43:37.455566+00:00",
+  "finished_at": "2026-07-14T20:00:22.800249+00:00",
   "dag_id": "olist_pipeline",
-  "superset_notified": false
+  "superset_notified": true
 }

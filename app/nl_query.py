@@ -188,6 +188,15 @@ altında kalsa da 2017 başına göre kalıcı olarak daha yüksek bir seviyeye
 oturmuştur, bu da müşteri tabanının büyüdüğüne işaret eder."""
 
 _NON_TR = re.compile(r"[一-鿿぀-ヿ가-힯Ѐ-ӿ]")  # CJK/Kiril
+_PT_LEAK = re.compile(  # Latin alfabede yazılan ama Türkçe olmayan (Portekizce) sızıntı belirtileri
+    r"[ãõ]|\bnão\b|\bvocê\b|\bmuito\b|\bpara\b|\bcompra\b|\bcomprei\b|\brecebi\b",
+    re.IGNORECASE,
+)
+_EN_LEAK = re.compile(  # çeviri adımından sonra başlıklarda kalabilen İngilizce kelimeler
+    r"\bdelivery\b|\bproduct\b|\bdelay\b|\bincorrect\b|\bmissing\b|\bquality\b"
+    r"|\bissues?\b|\bexpected\b|\bincomplete\b|\bwrong\b|\bthe\b|\band\b",
+    re.IGNORECASE,
+)
 
 
 def interpret(question: str, df) -> str:
@@ -205,6 +214,64 @@ def interpret(question: str, df) -> str:
                                         "Aynı yorumu TAMAMEN Türkçe olarak yeniden yaz."},
         ]
         text = _chat(messages, temperature=0.2, model=INSIGHT_MODEL).strip()
+    return text
+
+
+COMPLAINT_EXTRACT_SYSTEM = """You are an e-commerce customer experience analyst.
+You will receive Portuguese low-rating (1-2 star) customer reviews. Identify the
+3-5 most common complaint themes across them.
+
+Rules:
+- Write your answer in English.
+- One line per theme: "- **Short title**: one-sentence explanation grounded in the reviews."
+- Base themes only on the given reviews, don't invent anything not present in them.
+- No intro sentence — start directly with the bullet list."""
+
+COMPLAINT_TRANSLATE_SYSTEM = """Sen bir çevirmensin. Sana İngilizce, madde madde
+yazılmış bir liste verilecek. Bunu TAMAMEN Türkçeye çevir: hem kalın (**) başlıkları
+hem açıklama cümlelerini çevir — TEK BİR İngilizce kelime bile bırakma (başlıklar
+dahil, en sık atlanan hata budur). Format ve kalın (**) yerleşimini birebir koru,
+madde ekleme/çıkarma yapma. Sadece çeviriyi yaz, başka hiçbir şey yazma.
+
+Örnek:
+Girdi:  - **Delayed Delivery**: The product did not arrive on time.
+Çıktı:  - **Gecikmeli Teslimat**: Ürün zamanında ulaşmadı."""
+
+
+def summarize_complaints(comments: list[str]) -> str:
+    """Düşük puanlı review yorumlarını lokal LLM ile şikayet temalarına özetler.
+
+    İki adımlı: önce İngilizce analiz (küçük modelin en güvenilir olduğu dil),
+    sonra ayrı bir çeviri çağrısı — "Portekizce anla + analiz et + Türkçeye çevir"
+    tek adımda istendiğinde 3B model sık sık başlıkları Portekizce bırakıyordu.
+    """
+    sample = "\n---\n".join(c.strip()[:400] for c in comments[:30] if c and c.strip())
+    draft = _chat(
+        [
+            {"role": "system", "content": COMPLAINT_EXTRACT_SYSTEM},
+            {"role": "user", "content": sample},
+        ],
+        temperature=0.15, model=INSIGHT_MODEL,
+    ).strip()
+
+    def _translate(history: list[dict]) -> str:
+        return _chat(history, temperature=0.1, model=INSIGHT_MODEL).strip()
+
+    messages = [
+        {"role": "system", "content": COMPLAINT_TRANSLATE_SYSTEM},
+        {"role": "user", "content": draft},
+    ]
+    text = _translate(messages)
+    if _NON_TR.search(text) or _PT_LEAK.search(text) or _EN_LEAK.search(text):
+        # küçük model bazen çeviriyi yarım bırakıyor; en fazla BİR kez düzelttir
+        # (tekrar tekrar düzelttirmek modelin bağlamda kaybolup kaliteyi daha da
+        # bozmasına yol açıyor — bkz. interpret()'teki aynı tek-seferlik desen)
+        messages += [
+            {"role": "assistant", "content": text},
+            {"role": "user", "content": "Yanıtında hâlâ Türkçe olmayan kelimeler var. "
+                                        "Aynı listeyi TAMAMEN Türkçe kelimelerle yeniden çevir."},
+        ]
+        text = _translate(messages)
     return text
 
 

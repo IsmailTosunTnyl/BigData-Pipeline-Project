@@ -23,6 +23,7 @@ tanımlanmadı (varsayılan pool, retries=1, execution_timeout=10dk/görev).
 from __future__ import annotations
 
 import json
+import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -31,8 +32,10 @@ from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 
-PROJECT_ROOT = Path("/Users/vedatayaz/Downloads/Huawei/BigData-Pipeline-Project")
-JAVA_HOME = "/opt/homebrew/opt/openjdk@17"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+# Spark, Java 17 gerektirir. Varsayılan macOS/Homebrew yolu; farklı bir
+# sistemde JAVA_HOME ortam değişkeniyle override edilir.
+JAVA_HOME = os.environ.get("JAVA_HOME", "/opt/homebrew/opt/openjdk@17")
 
 default_args = {
     "owner": "olist-pipeline",
