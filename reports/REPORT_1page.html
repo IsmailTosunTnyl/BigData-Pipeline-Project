@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1a1a1a;
+         font-size: 8.7pt; line-height: 1.34; margin: 0; }
+  h1 { font-size: 14pt; margin: 0 0 1.1mm; letter-spacing: -.02em; }
+  .sub { color: #555; font-size: 7.9pt; margin: 0 0 2.4mm; }
+  h2 { font-size: 9.4pt; margin: 2.8mm 0 .9mm; padding-bottom: .5mm;
+       border-bottom: 1px solid #0E766E; color: #0E766E; }
+  p { margin: 0 0 1.3mm; text-align: justify; }
+  b { color: #000; }
+  .cols { display: flex; gap: 5mm; }
+  .col { flex: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.5pt; margin: .8mm 0; }
+  th, td { border: 1px solid #cfcfcf; padding: .6mm 1.2mm; text-align: left; }
+  th { background: #0E766E; color: #fff; font-weight: 600; }
+  ul { margin: 0 0 1.1mm; padding-left: 4mm; }
+  li { margin-bottom: .4mm; }
+  code { font-family: "SF Mono", Consolas, monospace; font-size: 7.4pt; background:#f0f0ee; padding:0 .5mm; }
+</style>
+</head>
+<body>
+
+<h1>Olist Big Data Pipeline — Özet Rapor</h1>
+<p class="sub">STUDY soruları (Faz 2 &amp; 3) + mimari notlar · Ayrıntılı gerekçe: <code>reports/REPORT.md</code></p>
+
+<div class="cols">
+<div class="col">
+
+<h2>FAZ 2 — Veri &amp; Star Schema</h2>
+<p><b>1. Veri temiz mi / duplike?</b> Ham veri temiz değildi. <code>geolocation</code>: aynı posta kodu için milyonlarca tekrar → zip_prefix bazında <code>AVG(lat/lng)</code>, <b>1.000.163→19.015</b>. <code>reviews</code>: aynı review_id çoklanmış → en güncel yanıt (<code>ROW_NUMBER OVER PARTITION BY review_id</code>), <b>99.224→98.410</b>. Diğerlerinde tam-tekrar yok; <code>DISTINCT</code> + dbt <code>unique</code> testiyle garanti.</p>
+<p><b>2. Çıktı tasarımı.</b> İş sorularının erişim örüntüsünden geriye doğru: her sorgu tek fact + 1-2 dimension join'i ile cevaplanacak şekilde önceden join'lenmiş boyutsal tablolar.</p>
+<p><b>3. ETL / ELT.</b> <b>ELT</b> seçildi: ham veri Bronze'a yüklenir, dönüşüm hedef motorda (DuckDB SQL) çalışır. Denetlenebilirlik + yeniden işlenebilirlik sağlar; dönüşüm mantığı değişince ham veriyi yeniden çekmeye gerek yok. <b>dbt</b>, transformasyonu versiyonlanabilir/test edilebilir SQL modelleri olarak tanımlar (<code>ref()</code> bağımlılık DAG'ı, <code>schema.yml</code> testleri, otomatik lineage).</p>
+<p><b>4. Katmanlar.</b> Medallion: Bronze (ham 1:1) → Silver (temizlik/de-dup) → Gold (star schema) → Business (7 iş sorusu view). Sınırlar tek yönlü, hata izolasyonu kolay.</p>
+<p><b>5. Star schema.</b> 5 dimension (date, customer, seller, product, geo) + 4 fact (farklı grain: order_items, orders, payments, reviews).</p>
+
+<table>
+<tr><th>İş Sorusu</th><th>Fact</th><th>Dimension</th></tr>
+<tr><td>Aylık gelir</td><td>fact_order_items</td><td>dim_date</td></tr>
+<tr><td>Kategori geliri</td><td>fact_order_items</td><td>dim_product</td></tr>
+<tr><td>En iyi satıcılar</td><td>fact_order_items</td><td>dim_seller</td></tr>
+<tr><td>Eyalet satışı</td><td>fact_order_items</td><td>dim_customer</td></tr>
+<tr><td>Teslimat süresi</td><td>fact_orders</td><td>dim_customer</td></tr>
+<tr><td>Ödeme trendi</td><td>fact_payments</td><td>dim_date</td></tr>
+<tr><td>Review skoru</td><td>fact_reviews (+bridge)</td><td>dim_product</td></tr>
+</table>
+<p><b>6. Python/SQL.</b> Python orkestrasyon/IO için (Spark, Airflow, arayüz); SQL (dbt+DuckDB) tüm dönüşüm ve iş mantığı için.</p>
+
+</div>
+<div class="col">
+
+<h2>FAZ 3 — Re-Construct</h2>
+<p><b>1. Airflow bileşenleri.</b> Scheduler, metadata DB'deki DAG tanımlarını okuyup görevleri uygun zamanda Executor aracılığıyla çalıştırır; Webserver bu süreci izlemek için arayüz sunar (bu projede SequentialExecutor + SQLite).</p>
+<p><b>2. DAG + kararlar.</b> <code>ingest_bronze(Spark)→dbt_run→dbt_test→refresh_dashboards</code>. İlk üçü <b>BashOperator</b> (her araç kendi izole venv'inde — dbt Python 3.14'ü desteklemiyor); sonuncu <b>PythonOperator</b> (yalnızca meta yazıp Superset health-check yapar). <code>dbt_run</code>/<code>dbt_test</code> ayrı: build hatası ≠ veri kalite hatası. Sınırlar: <code>retries=1</code>, <code>timeout=10dk</code>. <code>airflow dags test</code> ile 4/4 SUCCESS.</p>
+<p><b>3. dbt göçü + Medallion.</b> Elle yazılı SILVER/GOLD SQL, dbt projesine göçürüldü: <b>25 model</b> (9 staging + 9 marts + 7 business), <b>37 test</b>. Faydalar: otomatik test, <code>dbt docs</code> ile lineage grafiği, tek komutla doğru sırada yeniden hesaplama.</p>
+<p><b>4. Zorluklar.</b> (i) dbt Python 3.14'ü desteklemiyor → 3 ayrı venv. (ii) Mutlak yol CI'da kırıldı → göreceli yol + <code>--vars</code>. (iii) DuckDB tek-yazar kilidi Superset ile çakıştı → <code>access_mode=read_only</code>. (iv) Spark/MinIO <code>hadoop-aws</code> sürümü Spark'ın Hadoop istemcisiyle birebir eşleşmeli.</p>
+
+<h2>Mimari Notlar</h2>
+<ul>
+<li><b>MinIO</b> (HDFS yerine): tek container S3A, 8 GB RAM'de çok daha hafif; ödev "HDFS veya MinIO" eşdeğer sunuyor.</li>
+<li><b>DuckDB</b> (dağıtık OLAP yerine): dbt-duckdb ile sıfır-servis embedded; bu ölçekte ayrı motor getirisi yok.</li>
+<li><b>Superset</b>: <code>duckdb-engine</code> ile doğrudan <code>warehouse.duckdb</code>'ye bağlanır (Spark ThriftServer'a gerek yok).</li>
+<li>Akış: <code>CSV → Spark → MinIO(Bronze) → dbt/DuckDB(Silver→Gold→Business) → Superset/Streamlit/Airflow</code>.</li>
+</ul>
+
+</div>
+</div>
+
+</body>
+</html>

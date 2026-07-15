@@ -1,0 +1,30 @@
+name: 'olist_dbt'
+version: '1.0.0'
+config-version: 2
+profile: 'olist_dbt'
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # Spark'ın yazdığı bronze Parquet dizinleri. Varsayılan göreceli yol, `dbt`
+  # her zaman dbt_olist/ dizininden çalıştırıldığı sürece (README'de belgeli
+  # kullanım) doğru çözümlenir. Farklı bir dizinden (ör. CI'nin geçici fixture
+  # klasörü) çalıştırılması gerektiğinde dbt'nin kendi --vars bayrağıyla
+  # override edilir: dbt run --vars '{bronze_dir: /tam/yol}'
+  bronze_dir: "../data/lake/bronze"
+
+models:
+  olist_dbt:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+      business:
+        +materialized: view
+        +schema: business

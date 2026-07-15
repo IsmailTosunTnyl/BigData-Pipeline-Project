@@ -3,7 +3,7 @@ Download the Olist Brazilian E-Commerce dataset from Kaggle.
 
 Requirements:
   - Kaggle account at https://www.kaggle.com
-  - API token at ~/.kaggle/kaggle.json  (Windows: %USERPROFILE%\.kaggle\kaggle.json)
+  - API token at ~/.kaggle/kaggle.json  (Windows: %USERPROFILE%\\.kaggle\\kaggle.json)
 
 Usage:
   python scripts/download_dataset.py

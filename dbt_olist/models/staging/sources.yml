@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Spark'ın Olist CSV'lerinden ürettiği ham Parquet çıktıları
+      (processing/analysis.py). Her tablo Spark'ın yazdığı bir
+      part-dosyaları dizinidir.
+    meta:
+      external_location: "{{ var('bronze_dir') }}/{name}/*.parquet"
+    tables:
+      - name: orders
+        description: Sipariş yaşam döngüsü (zaman damgaları, durum)
+      - name: order_items
+        description: Sipariş kalemleri (ürün, satıcı, fiyat, navlun)
+      - name: payments
+        description: Ödeme tipi, taksit sayısı, tutar
+      - name: reviews
+        description: Review skoru (1-5) ve yorum
+      - name: customers
+        description: Müşteri şehir/eyalet/posta kodu
+      - name: sellers
+        description: Satıcı şehir/eyalet/posta kodu
+      - name: products
+        description: Kategori, boyutlar, ağırlık
+      - name: geolocation
+        description: Posta kodu -> enlem/boylam (ham, çok sayıda duplike)
+      - name: category_translation
+        description: Portekizce -> İngilizce kategori adı çevirisi

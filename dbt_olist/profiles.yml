@@ -1,0 +1,7 @@
+olist_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '../data/lake/warehouse.duckdb'
+      threads: 4

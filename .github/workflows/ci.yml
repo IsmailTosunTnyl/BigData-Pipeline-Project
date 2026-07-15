@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-tests:
+    name: pytest (pipeline + model)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: pip install duckdb pandas scikit-learn joblib pytest
+
+      - name: Run pytest
+        run: python -m pytest tests/ -v
+
+  dbt-tests:
+    name: dbt run + dbt test (synthetic fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt + fixture deps
+        run: pip install dbt-core dbt-duckdb duckdb pandas
+
+      - name: Generate synthetic bronze fixtures
+        run: python scripts/generate_ci_fixtures.py /tmp/ci_bronze
+
+      - name: Create data lake directory
+        run: mkdir -p data/lake
+
+      - name: dbt run
+        working-directory: dbt_olist
+        run: |
+          dbt run --profiles-dir . --vars '{"bronze_dir": "/tmp/ci_bronze"}'
+
+      - name: dbt test
+        working-directory: dbt_olist
+        run: |
+          dbt test --profiles-dir . --vars '{"bronze_dir": "/tmp/ci_bronze"}'

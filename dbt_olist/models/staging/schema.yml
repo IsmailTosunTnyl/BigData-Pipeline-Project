@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: De-duplike edilmiş sipariş kayıtları.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+
+  - name: stg_order_items
+    description: De-duplike edilmiş sipariş kalemleri.
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: product_id
+        tests: [not_null]
+
+  - name: stg_customers
+    description: De-duplike edilmiş müşteri kayıtları.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: stg_sellers
+    description: De-duplike edilmiş satıcı kayıtları.
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+
+  - name: stg_products
+    description: Ürünler + İngilizce kategori adı.
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: stg_geolocation
+    description: Zip prefix bazında tekilleştirilmiş coğrafi konum.
+    columns:
+      - name: zip_prefix
+        tests: [unique, not_null]
+
+  - name: stg_reviews
+    description: Her review_id için tek (en güncel) kayıt.
+    columns:
+      - name: review_id
+        tests: [unique, not_null]
+
+  - name: stg_payments
+    description: De-duplike edilmiş ödeme kayıtları.
+
+  - name: stg_category_translation
+    description: Portekizce->İngilizce kategori adı eşlemesi.
+    columns:
+      - name: product_category_name
+        tests: [unique]

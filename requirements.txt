@@ -1,0 +1,14 @@
+kaggle
+pandas
+pyarrow
+duckdb
+streamlit
+plotly
+pyspark
+tabulate
+scikit-learn
+joblib
+pytest
+fastapi
+uvicorn[standard]
+requests

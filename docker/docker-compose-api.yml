@@ -1,0 +1,26 @@
+version: '3.8'
+
+# Teslimat gecikmesi tahmin modeli -- bağımsız FastAPI mikroservisi
+# Swagger UI: http://localhost:8000/docs
+
+services:
+  delivery-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: delivery-api
+    hostname: delivery-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # dbt/pipeline'ın ürettiği gold/ Parquet'leri (model bunlardan eğitilir)
+      # ve eğitilmiş model dosyası (data/lake/models/) buradan okunur/yazılır.
+      - ../data/lake:/app/data/lake
+    networks:
+      - bigdata-net
+
+networks:
+  bigdata-net:
+    external: true
+    name: bigdata-net
