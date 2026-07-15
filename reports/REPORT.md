@@ -40,11 +40,12 @@ Revenue by Product Category)
 | orders | 99,441 |
 | order_items | 112,650 |
 | payments | 103,886 |
-| reviews | 100,000 |
+| reviews | 99,224 |
 | customers | 99,441 |
 | sellers | 3,095 |
 | products | 32,951 |
 | category_translation | 71 |
+| geolocation | 1,000,163 |
 
 ### 3. Charts
 
@@ -58,10 +59,11 @@ Revenue by Product Category)
 
 ### 4. Challenges
 
-- **Spark's default CSV reader silently mis-parsed `reviews`**: `olist_order_reviews_dataset.csv` contains free-text comments with embedded newlines/quotes. Reading it without `multiLine=True, escape='"'` produced 105,189 rows instead of 100,000 — Spark was splitting quoted multi-line comment fields into extra bogus rows. Caught by cross-checking row counts against the Phase 2 DuckDB ingestion (which used `read_csv_auto` and got the correct 100,000), then fixed by adding those two options to every CSV read in `processing/analysis.py`.
+- **Spark's default CSV reader silently mis-parsed `reviews`**: `olist_order_reviews_dataset.csv` contains free-text comments with embedded newlines/quotes. Reading it without `multiLine=True, escape='"'` over-counted rows by ~5% — Spark was splitting quoted multi-line comment fields into extra bogus rows. Caught by cross-checking Spark's row count against DuckDB's `read_csv_auto` count on the exact same file (which parses embedded newlines correctly by default and gave the true count), then fixed by adding those two options to every CSV read in `processing/analysis.py`.
 - **DuckDB single-writer lock conflicts on the dashboard**: the first working version of the dashboard threw `Conflicting lock is held` on 2 of 3 charts, because Superset opened several concurrent connections to `data/phase1.duckdb` to render the charts in parallel, and DuckDB only allows one writable handle on a file at a time. Fixed by setting the Superset database's `extra` config to `{"engine_params": {"connect_args": {"read_only": true}}}` — correct here because the file is only ever written once, by the materialization step, before Superset ever queries it.
 - **Missing transitive pip dependencies**: `apache-superset`'s pip package didn't pull in `rich` (needed by `superset db upgrade`) or `cachetools` (needed by the database-driver loader) as of this install; both had to be installed manually before `superset init`/`test_connection` would work.
 - **Legacy `dist_bar` viz_type returns "Empty query?"** in Superset 6.1.0 for the two joined/categorical charts — it appears to be effectively unsupported in this version. Switched both to `echarts_timeseries_bar` with a non-temporal `x_axis` (state / category), which Superset treats as a plain categorical axis when there's no `time_grain_sqla`, and that renders correctly.
+- **The Kaggle dataset itself is not perfectly stable across downloads**: `scripts/download_dataset.py` was run twice during this submission (once implicitly via a pre-existing local copy of the CSVs, once explicitly via the Kaggle API to fetch the previously-missing `geolocation` file). The second download silently returned a *different* `olist_order_reviews_dataset.csv` than the first — 99,224 rows instead of 100,000, with different duplicate counts (814 vs 827 duplicate `review_id`) and a different Q7 ranking. All numbers in this report are from the final, freshly-downloaded snapshot (re-running `python/01-03` end-to-end against it), but it's a concrete reminder that "reproducible" for a pipeline sourced from a live, versioned external dataset means pinning/snapshotting the input, not just the code — a natural fit for something like DVC or a versioned S3/MinIO landing bucket in a production setup.
 
 ### 5. Reproducing Phase 1
 
@@ -107,15 +109,15 @@ Running a systematic check over the 8 available raw CSVs (`python/01_data_qualit
 | orders | 99,441 | 99,441 | 0 | 0 |
 | order_items | 112,650 | n/a (composite) | n/a | 0 |
 | payments | 103,886 | n/a (composite) | n/a | 0 |
-| reviews | 100,000 | 99,173 | **827** | 0 |
+| reviews | 99,224 | 98,410 | **814** | 0 |
 | customers | 99,441 | 99,441 | 0 | 0 |
 | sellers | 3,095 | 3,095 | 0 | 0 |
 | products | 32,951 | 32,951 | 0 | 0 |
 | category_translation | 71 | 71 | 0 | 0 |
 
-No table has exact full-row duplicates. However, **reviews has 827 duplicate `review_id` values**, and more importantly **559 orders have more than one review row** (100,000 review rows but only 99,441 distinct `order_id`). This happens because Olist re-sends the review survey and logs a new row each time a customer answers again — so the same order can legitimately generate multiple review records over time. If left un-deduplicated, joining `reviews` to `orders`/`order_items` would fan out order revenue and inflate counts.
+No table has exact full-row duplicates. However, **reviews has 814 duplicate `review_id` values**, and more importantly **551 orders have more than one review row** (99,224 review rows but only 98,673 distinct `order_id`). This happens because Olist re-sends the review survey and logs a new row each time a customer answers again — so the same order can legitimately generate multiple review records over time. If left un-deduplicated, joining `reviews` to `orders`/`order_items` would fan out order revenue and inflate counts.
 
-**De-duplication rule applied** (in `python/02_build_star_schema.py`, Silver layer): for each `order_id`, keep the row with the latest `review_answer_timestamp` (ties broken by `review_id`) — i.e. the most complete, final answer. This collapses `cln_reviews` to exactly one row per order (99,441 rows), matching the order-level grain used everywhere else.
+**De-duplication rule applied** (in `python/02_build_star_schema.py`, Silver layer): for each `order_id`, keep the row with the latest `review_answer_timestamp` (ties broken by `review_id`) — i.e. the most complete, final answer. This collapses `cln_reviews` to exactly one row per *reviewed* order (98,673 rows). Note this isn't 1:1 with all 99,441 orders — 768 orders have no review row at all, which is expected (the customer never answered the post-purchase satisfaction survey), the same underlying behavior that explains the 58.7% null rate on `review_comment_message` below.
 
 #### 1.2 Other entity/key subtleties (not duplicates, but worth flagging)
 
@@ -131,7 +133,7 @@ No table has exact full-row duplicates. However, **reviews has 827 duplicate `re
 | orders.order_delivered_customer_date | 2,965 | 3.0% |
 | products.product_category_name | 610 | 1.9% |
 | products.product_weight_g | 2 | 0.0% |
-| reviews.review_comment_message | 58,245 | 58.2% |
+| reviews.review_comment_message | 58,247 | 58.7% |
 
 The order-lifecycle nulls (`approved_at`, `delivered_carrier_date`, `delivered_customer_date`) are **expected**, not broken data — they are null for orders that never reached that stage (e.g. cancelled or still in transit), so `delivery_days` is legitimately undefined for those orders and is excluded (not zero-filled) in Q5. `review_comment_message` is free-text and optional in the UI, so a 58% null rate is normal user behavior, not a data quality bug. `product_category_name` nulls (1.9%) and the 2 category codes with no English translation are mapped to `'unknown'` in the Silver layer rather than dropped, so no rows are silently lost from the product dimension.
 
@@ -139,9 +141,9 @@ The order-lifecycle nulls (`approved_at`, `delivered_carrier_date`, `delivered_c
 
 Zero orphan `order_id` or `product_id` values were found in `order_items` — all foreign keys resolve. This means inner joins in the Gold layer do not lose rows (verified: `fact_order_items` has exactly 112,650 rows, matching the raw `order_items` count).
 
-#### 1.5 Known gap
+#### 1.5 Geolocation dataset
 
-The `olist_geolocation_dataset.csv` (~1M rows, ZIP → lat/lng) was not available in this environment (Kaggle requires an authenticated API token to download, which was not configured here). It is not required by any of the 7 business questions below — those only need `customer_state`/`seller_state`, which are already present in `customers`/`sellers` — so it does not block this phase. It would only be needed for map-based visualizations or distance-based delivery analysis, which are out of scope for Phase 2.
+`olist_geolocation_dataset.csv` (1,000,163 rows, ZIP → lat/lng) is ingested in Phase 1 (Spark → MinIO, see below) but deliberately **not** brought into the Phase 2 Gold star schema — none of the 7 business questions need it, since `customer_state`/`seller_state` are already present directly on `customers`/`sellers`. It would only be needed for map-based visualizations or distance-based delivery analysis, which are out of scope for Phase 2.
 
 Note also that the Kaggle dataset page confirms this is licensed **CC BY-NC-SA 4.0** and that all merchant/partner names have been anonymized (replaced with Game of Thrones house names, including inside free-text review comments).
 
@@ -166,7 +168,7 @@ The 7 business questions are all **aggregation-over-a-transaction** questions (r
 2. Transformations are just SQL — version-controllable, testable, and (per the next phase of this course) manageable by **dbt** instead of ad-hoc scripts.
 3. Modern warehouses (DuckDB, Snowflake, BigQuery, Postgres) are cheap and fast enough that "transform late" is no longer a performance compromise the way it was when ETL was designed around expensive on-prem compute.
 
-**What is dbt:** dbt (data build tool) is a transformation framework that lets you write the "T" of ELT as version-controlled `SELECT` statements ("models") instead of stored procedures or notebooks. Each `.sql` file defines one model; dbt compiles it, resolves `ref()` dependencies between models into a DAG, and runs them in the warehouse in the right order as `CREATE TABLE/VIEW AS SELECT`. It adds things a plain SQL script doesn't give you for free: automatic dependency ordering, built-in data tests (`unique`, `not_null`, `relationships` — which would have caught the 827 duplicate `review_id`s automatically), auto-generated documentation and lineage graphs, and environment/config management (dev vs prod schemas). The Bronze/Silver/Gold layering built here maps almost directly onto dbt's own convention of `models/staging` → `models/intermediate` → `models/marts`, which is why Phase 3 (introducing dbt + Airflow) can lift this same SQL into a dbt project with minimal rewriting.
+**What is dbt:** dbt (data build tool) is a transformation framework that lets you write the "T" of ELT as version-controlled `SELECT` statements ("models") instead of stored procedures or notebooks. Each `.sql` file defines one model; dbt compiles it, resolves `ref()` dependencies between models into a DAG, and runs them in the warehouse in the right order as `CREATE TABLE/VIEW AS SELECT`. It adds things a plain SQL script doesn't give you for free: automatic dependency ordering, built-in data tests (`unique`, `not_null`, `relationships` — which would have caught the 814 duplicate `review_id`s automatically), auto-generated documentation and lineage graphs, and environment/config management (dev vs prod schemas). The Bronze/Silver/Gold layering built here maps almost directly onto dbt's own convention of `models/staging` → `models/intermediate` → `models/marts`, which is why Phase 3 (introducing dbt + Airflow) can lift this same SQL into a dbt project with minimal rewriting.
 
 ---
 
@@ -216,7 +218,7 @@ This dataset does not fit one single fact table cleanly, because **orders, order
 |---|---|---|---|
 | `fact_order_items` | one row per (order_id, order_item_id) | price, freight_value, delivery_days | dim_customer, dim_seller, dim_product, dim_date |
 | `fact_payments` | one row per (order_id, payment_sequential) | payment_value, payment_installments | dim_customer, dim_payment_type, dim_date |
-| `fact_reviews` | one row per order (post de-dup) | review_score | dim_customer, dim_date |
+| `fact_reviews` | one row per *reviewed* order (post de-dup) | review_score | dim_customer, dim_date |
 
 #### Business question → fact/dimension mapping
 
@@ -255,7 +257,7 @@ Fastest: SP (8.7 days), PR (11.9), MG (11.9) — the industrial Southeast/South,
 `credit_card` dominates every month by a wide margin (e.g. R$942k of Nov-2017's total vs. R$226k for `boleto`), consistently 70-80% of payment value across the whole timeline. `boleto` (Brazilian bank slip) is a distant but steady second; `debit_card` and `voucher` are minor and `not_defined` appears only twice, at the very tail of the dataset.
 
 #### Q7 — Average review score by category (top 5)
-`cds_dvds_musicals` (4.64, n=12), `fashion_childrens_clothes` (4.50, n=8), `books_general_interest` (4.44, n=512), `books_imported` (4.40, n=53), `costruction_tools_tools` (4.36, n=97). Note the small `n` on the top entries — categories with very few reviewed orders are more volatile and should be read with that caveat; `books_general_interest` (n=512) is the most statistically reliable strong performer.
+`cds_dvds_musicals` (4.64, n=12), `fashion_childrens_clothes` (4.50, n=8), `books_general_interest` (4.45, n=508), `costruction_tools_tools` (4.44, n=94), `flowers` (4.42, n=28). Note the small `n` on most of the top entries — categories with very few reviewed orders are more volatile and should be read with that caveat; `books_general_interest` (n=508) is the most statistically reliable strong performer.
 
 *(Full result tables for all 7 queries are in `reports/business_questions.md`, generated by `python/03_run_business_questions.py`.)*
 

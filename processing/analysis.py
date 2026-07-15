@@ -31,6 +31,7 @@ TABLES = {
     "sellers": "olist_sellers_dataset.csv",
     "products": "olist_products_dataset.csv",
     "category_translation": "product_category_name_translation.csv",
+    "geolocation": "olist_geolocation_dataset.csv",
 }
 
 

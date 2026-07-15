@@ -100,8 +100,8 @@
 
 | customer_state   |   avg_delivery_days |   delivered_orders |
 |:-----------------|--------------------:|-------------------:|
-| RR               |                28.2 |                 41 |
 | AP               |                28.2 |                 67 |
+| RR               |                28.2 |                 41 |
 | AM               |                26.3 |                145 |
 | AL               |                24.4 |                397 |
 | PA               |                23.7 |                946 |
@@ -111,8 +111,8 @@
 | AC               |                20.7 |                 80 |
 | PB               |                20.5 |                517 |
 | RO               |                19.7 |                243 |
-| PI               |                19.3 |                476 |
 | RN               |                19.3 |                474 |
+| PI               |                19.3 |                476 |
 | BA               |                19.2 |               3256 |
 | PE               |                18.2 |               1593 |
 | MT               |                17.9 |                886 |
@@ -124,8 +124,8 @@
 | RS               |                15.1 |               5344 |
 | SC               |                15   |               3547 |
 | DF               |                12.9 |               2080 |
-| PR               |                11.9 |               4923 |
 | MG               |                11.9 |              11355 |
+| PR               |                11.9 |               4923 |
 | SP               |                 8.7 |              40495 |
 
 ## Q6: Payment method trends (share of payment value by type, by year-month)
@@ -229,17 +229,17 @@
 |:--------------------------------------|-------------------:|------------------:|
 | cds_dvds_musicals                     |               4.64 |                12 |
 | fashion_childrens_clothes             |               4.5  |                 8 |
-| books_general_interest                |               4.44 |               512 |
+| books_general_interest                |               4.45 |               508 |
+| costruction_tools_tools               |               4.44 |                94 |
+| flowers                               |               4.42 |                28 |
 | books_imported                        |               4.4  |                53 |
-| costruction_tools_tools               |               4.36 |                97 |
-| books_technical                       |               4.33 |               260 |
-| luggage_accessories                   |               4.31 |              1034 |
-| food_drink                            |               4.3  |               227 |
+| books_technical                       |               4.36 |               257 |
+| luggage_accessories                   |               4.32 |              1030 |
+| food_drink                            |               4.31 |               226 |
 | small_appliances_home_oven_and_coffee |               4.3  |                75 |
+| fashion_shoes                         |               4.23 |               236 |
 | fashion_sport                         |               4.23 |                27 |
+| food                                  |               4.22 |               445 |
 | music                                 |               4.21 |                38 |
-| flowers                               |               4.21 |                29 |
-| fashion_shoes                         |               4.19 |               240 |
-| cine_photo                            |               4.19 |                65 |
-| pet_shop                              |               4.18 |              1710 |
+| stationery                            |               4.2  |              2295 |
 

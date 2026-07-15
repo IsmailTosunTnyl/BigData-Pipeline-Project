@@ -41,7 +41,7 @@ SUPERSET_PASSWORD = "admin"
 
 RAW_TABLES = [
     "orders", "order_items", "payments", "reviews",
-    "customers", "sellers", "products", "category_translation",
+    "customers", "sellers", "products", "category_translation", "geolocation",
 ]
 
 PHYSICAL_DATASETS = ["orders", "order_items", "customers", "products"]
@@ -91,12 +91,17 @@ class SupersetClient:
         csrf = self.session.get(f"{self.base}/api/v1/security/csrf_token/").json()["result"]
         self.session.headers["X-CSRFToken"] = csrf
 
+    def _find(self, endpoint: str, col: str, value: str) -> int | None:
+        q = f"(filters:!((col:{col},opr:eq,value:'{value}')))"
+        r = self.session.get(f"{self.base}/api/v1/{endpoint}/", params={"q": q})
+        r.raise_for_status()
+        result = r.json()
+        return result["result"][0]["id"] if result["count"] else None
+
     def get_or_create_database(self, name: str, sqlalchemy_uri: str) -> int:
-        existing = self.session.get(
-            f"{self.base}/api/v1/database/?q=(filters:!((col:database_name,opr:eq,value:'{name}')))"
-        ).json()
-        if existing["count"]:
-            return existing["result"][0]["id"]
+        existing_id = self._find("database", "database_name", name)
+        if existing_id is not None:
+            return existing_id
         r = self.session.post(f"{self.base}/api/v1/database/", json={
             "database_name": name, "sqlalchemy_uri": sqlalchemy_uri, "expose_in_sqllab": True,
             # DuckDB is single-writer; the file was already populated by materialize_duckdb()
@@ -108,11 +113,9 @@ class SupersetClient:
         return r.json()["id"]
 
     def get_or_create_dataset(self, database_id: int, table_name: str, sql: str | None = None) -> int:
-        existing = self.session.get(
-            f"{self.base}/api/v1/dataset/?q=(filters:!((col:table_name,opr:eq,value:'{table_name}')))"
-        ).json()
-        if existing["count"]:
-            return existing["result"][0]["id"]
+        existing_id = self._find("dataset", "table_name", table_name)
+        if existing_id is not None:
+            return existing_id
         payload = {"database": database_id, "table_name": table_name, "schema": "main"}
         if sql:
             payload["sql"] = sql.strip()
@@ -120,7 +123,11 @@ class SupersetClient:
         r.raise_for_status()
         return r.json()["id"]
 
-    def create_chart(self, slice_name: str, datasource_id: int, params: dict) -> int:
+    def get_or_create_chart(self, slice_name: str, datasource_id: int, params: dict) -> int:
+        existing_id = self._find("chart", "slice_name", slice_name)
+        if existing_id is not None:
+            self.session.put(f"{self.base}/api/v1/chart/{existing_id}", json={"params": json.dumps(params)})
+            return existing_id
         r = self.session.post(f"{self.base}/api/v1/chart/", json={
             "slice_name": slice_name,
             "viz_type": params["viz_type"],
@@ -131,10 +138,12 @@ class SupersetClient:
         r.raise_for_status()
         return r.json()["id"]
 
-    def create_dashboard(self, title: str, chart_ids: list[int]) -> int:
-        r = self.session.post(f"{self.base}/api/v1/dashboard/", json={"dashboard_title": title})
-        r.raise_for_status()
-        dash_id = r.json()["id"]
+    def get_or_create_dashboard(self, title: str, chart_ids: list[int]) -> int:
+        dash_id = self._find("dashboard", "dashboard_title", title)
+        if dash_id is None:
+            r = self.session.post(f"{self.base}/api/v1/dashboard/", json={"dashboard_title": title})
+            r.raise_for_status()
+            dash_id = r.json()["id"]
         for chart_id in chart_ids:
             self.session.put(f"{self.base}/api/v1/chart/{chart_id}", json={"dashboards": [dash_id]})
         return dash_id
@@ -159,7 +168,7 @@ def main() -> None:
     print(f"Datasets: {dataset_ids}")
 
     chart_ids = [
-        client.create_chart(
+        client.get_or_create_chart(
             "Orders per Month", dataset_ids["orders"],
             {
                 "datasource": f"{dataset_ids['orders']}__table",
@@ -172,7 +181,7 @@ def main() -> None:
                 "x_axis_sort_asc": True,
             },
         ),
-        client.create_chart(
+        client.get_or_create_chart(
             "Orders by Customer State", dataset_ids["orders_by_customer_state"],
             {
                 "datasource": f"{dataset_ids['orders_by_customer_state']}__table",
@@ -183,7 +192,7 @@ def main() -> None:
                 "row_limit": 30,
             },
         ),
-        client.create_chart(
+        client.get_or_create_chart(
             "Revenue by Product Category", dataset_ids["revenue_by_product_category"],
             {
                 "datasource": f"{dataset_ids['revenue_by_product_category']}__table",
@@ -197,7 +206,7 @@ def main() -> None:
     ]
     print(f"Chart ids: {chart_ids}")
 
-    dash_id = client.create_dashboard("Olist Phase 1 - Ingest & Visualize", chart_ids)
+    dash_id = client.get_or_create_dashboard("Olist Phase 1 - Ingest & Visualize", chart_ids)
     print(f"Dashboard id={dash_id} -> {SUPERSET_BASE}/superset/dashboard/{dash_id}/")
 
 
