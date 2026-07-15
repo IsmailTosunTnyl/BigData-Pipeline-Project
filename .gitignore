@@ -1,6 +1,10 @@
 # Downloaded dataset (do not commit)
 data/raw/
 data/*.csv
+data/*.duckdb
+
+# Superset local runtime state
+.superset_home/
 
 # Python
 __pycache__/
