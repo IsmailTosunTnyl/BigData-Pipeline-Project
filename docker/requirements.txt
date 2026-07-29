@@ -1,0 +1,4 @@
+pyspark==3.3.0
+kaggle>=2.2.0
+pandas==2.1.4
+pyarrow==14.0.2

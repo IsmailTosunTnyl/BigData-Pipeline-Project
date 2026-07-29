@@ -1,8 +1,14 @@
-FROM python:3.11-slim
+# Pinned to the "bookworm" Debian release (not the floating "slim" tag,
+# which now resolves to "trixie" and no longer ships an openjdk-17 package).
+# Bookworm ships OpenJDK 17 by default, matching Spark 3.3.0's supported range.
+FROM python:3.11-slim-bookworm
 
 # Install Java (required by PySpark) and basic tools
+# Pinned to JDK 17 explicitly: Spark 3.3.0 (used by the cluster containers)
+# officially supports up to Java 17, not the newer Java 21 that the generic
+# "default-jdk-headless" meta-package now pulls in on this base image.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    default-jdk-headless \
+    openjdk-17-jdk-headless \
     curl \
     wget \
     procps \
