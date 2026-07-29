@@ -1,0 +1,8 @@
+relationship,distinct_child_keys,orphan_keys,orphan_pct
+order_items.order_id -> orders.order_id,98666,0,0.0
+order_items.product_id -> products.product_id,32951,0,0.0
+order_items.seller_id -> sellers.seller_id,3095,0,0.0
+orders.customer_id -> customers.customer_id,99441,0,0.0
+order_payments.order_id -> orders.order_id,99440,0,0.0
+order_reviews.order_id -> orders.order_id,98673,0,0.0
+products.product_category_name -> category_translation.product_category_name,73,2,2.74

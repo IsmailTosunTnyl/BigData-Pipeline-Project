@@ -154,3 +154,81 @@ docker compose -f docker/docker-compose-superset.yml down
 docker compose -f docker/docker-compose-spark.yml down
 docker compose -f docker/docker-compose-hdfs.yml down
 ```
+
+---
+
+## Running This Implementation (Phase 1 & 2)
+
+This is the exact command sequence used to produce the results in `reports/REPORT.md` / `reports/Phase2_Report.pdf`, from a clean checkout.
+
+**1. Start every service, including the dev container**
+
+The dev container (`docker-compose-dev.yml`) is what actually runs the Python/PySpark scripts below — it's not started by the Quick Start commands above, so don't skip it:
+
+```bash
+bash scripts/setup_network.sh   # or scripts/setup_network.ps1 on Windows
+
+docker compose -f docker/docker-compose-hdfs.yml up -d
+docker compose -f docker/docker-compose-spark.yml up -d
+docker compose -f docker/docker-compose-dev.yml up -d
+docker compose -f docker/docker-compose-superset.yml up -d   # optional, only needed for visualization
+```
+
+Verify everything is up: `docker ps` should show `namenode`, `datanode`, `spark-master`, `spark-worker-1`, `spark-thriftserver`, `olist-dev` (and the 3 Superset containers if you started that stack) all in `Up`/`healthy` status. On a machine restart, these containers do not restart automatically — re-run the `up -d` commands above.
+
+**2. Get Kaggle credentials and download the dataset**
+
+Create an API token at [kaggle.com/settings](https://www.kaggle.com/settings) → "Create New Token", then either drop the downloaded file at `~/.kaggle/kaggle.json` (legacy format) or `~/.kaggle/access_token` (new token format), or export it as `KAGGLE_API_TOKEN`. Then:
+
+```bash
+docker exec -it olist-dev python scripts/download_dataset.py
+```
+
+This downloads the 9 Olist CSVs into `data/raw/`.
+
+**3. Ingest raw CSVs into HDFS as clean Parquet**
+
+```bash
+docker exec -it olist-dev python processing/analysis.py
+```
+
+Reads all 9 CSVs, removes duplicate rows, fixes the `order_reviews` multiline-parsing bug (see REPORT.md Section 1), and writes Parquet to `hdfs://namenode:9000/olist/parquet/<table>`.
+
+**4. Build the star schema**
+
+```bash
+docker exec -it olist-dev python processing/star_schema.py
+```
+
+Builds `dim_date`, `dim_customer`, `dim_seller`, `dim_product`, `fact_order_items`, `fact_order_payments`, `fact_order_reviews`, `fact_orders` (design in REPORT.md Section 5) from the cleaned Parquet tables and writes them to `hdfs://namenode:9000/olist/star/<table>`.
+
+**5. Run the deeper data-quality checks**
+
+```bash
+docker exec -it olist-dev python processing/data_quality_checks.py
+```
+
+PK-level duplicate check, null profiling, referential integrity (FK orphan) check, and a `customer_id` vs `customer_unique_id` breakdown — beyond the full-row dedup already done in step 3. Results are printed and saved to `reports/data_quality_results/*.csv`. See REPORT.md Section 8.
+
+**6. Compute the business question results**
+
+```bash
+docker exec -it olist-dev python processing/business_questions.py
+```
+
+Runs the 7 business-question aggregations (REPORT.md Section 6) against the star schema and saves results to `reports/business_question_results/*.csv`.
+
+**7. Register tables for Superset (SQL serving layer)**
+
+The Spark Thrift Server keeps its table catalog in memory, so tables have to be (re-)registered against the *live* session via `beeline`, not through a separate `spark-submit` job:
+
+```bash
+docker exec -it olist-dev python visualization/register_tables.py
+docker exec -it spark-thriftserver /spark/bin/beeline -u jdbc:hive2://localhost:10000 -f /app/visualization/register_tables.sql
+```
+
+Re-run this any time a table's underlying Parquet schema changes (e.g. after re-running step 3 with different cleaning logic) — otherwise Superset/beeline will throw a stale-schema error.
+
+**8. Connect Superset**
+
+Open http://localhost:8088 (admin/admin) → Settings → Database Connections → connect via the Hive/Thrift protocol at `hive://spark-thriftserver:10000/default` → build charts through SQL Lab ("Create Chart" from a query, not the dataset-picker dropdown, which does not reliably list Spark SQL tables in this setup).

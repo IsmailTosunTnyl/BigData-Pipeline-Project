@@ -1,0 +1,9 @@
+table,primary_key,total_rows,distinct_pk_values,pk_duplicate_rows
+orders,order_id,99441,99441,0
+order_items,order_id+order_item_id,112650,112650,0
+order_payments,order_id+payment_sequential,103886,103886,0
+order_reviews,review_id,99224,98410,814
+customers,customer_id,99441,99441,0
+sellers,seller_id,3095,3095,0
+products,product_id,32951,32951,0
+category_translation,product_category_name,71,71,0

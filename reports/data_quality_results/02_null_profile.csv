@@ -1,0 +1,14 @@
+table,column,null_count,total_rows,null_pct
+order_reviews,review_comment_title,87656,99224,88.34
+order_reviews,review_comment_message,58247,99224,58.7
+orders,order_delivered_customer_date,2965,99441,2.98
+products,product_category_name,610,32951,1.85
+products,product_name_lenght,610,32951,1.85
+products,product_description_lenght,610,32951,1.85
+products,product_photos_qty,610,32951,1.85
+orders,order_delivered_carrier_date,1783,99441,1.79
+orders,order_approved_at,160,99441,0.16
+products,product_weight_g,2,32951,0.01
+products,product_length_cm,2,32951,0.01
+products,product_height_cm,2,32951,0.01
+products,product_width_cm,2,32951,0.01

@@ -3,40 +3,45 @@ Download the Olist Brazilian E-Commerce dataset from Kaggle.
 
 Requirements:
   - Kaggle account at https://www.kaggle.com
-  - API token at ~/.kaggle/kaggle.json  (Windows: %USERPROFILE%\.kaggle\kaggle.json)
+  - An API token saved at ~/.kaggle/access_token
+    (Windows: %USERPROFILE%\\.kaggle\\access_token)
+    Get one at https://www.kaggle.com/settings/api -> "Generate New Token"
+    (legacy ~/.kaggle/kaggle.json or the KAGGLE_API_TOKEN env var also work)
 
 Usage:
   python scripts/download_dataset.py
 """
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 
 def check_kaggle_credentials():
-    """Check that kaggle.json exists at the expected location."""
+    """Check that some form of Kaggle API credential is available."""
     home = Path.home()
-    kaggle_json = home / ".kaggle" / "kaggle.json"
-    if not kaggle_json.exists():
-        print("ERROR: Kaggle API credentials not found.")
-        print(f"Expected location: {kaggle_json}")
-        print("\nTo fix:")
-        print("  1. Go to https://www.kaggle.com/settings")
-        print("  2. Scroll to 'API' and click 'Create New Token'")
-        print(f"  3. Move the downloaded kaggle.json to: {kaggle_json}")
-        sys.exit(1)
+    access_token = home / ".kaggle" / "access_token"
+    legacy_json = home / ".kaggle" / "kaggle.json"
+    env_token = os.environ.get("KAGGLE_API_TOKEN")
+
+    if access_token.exists() or legacy_json.exists() or env_token:
+        return
+
+    print("ERROR: Kaggle API credentials not found.")
+    print("Expected one of:")
+    print(f"  - {access_token}")
+    print(f"  - {legacy_json}")
+    print("  - KAGGLE_API_TOKEN environment variable")
+    print("\nTo fix:")
+    print("  1. Go to https://www.kaggle.com/settings/api")
+    print("  2. Click 'Generate New Token' and copy the token (starts with KGAT_)")
+    print(f"  3. Save it to: {access_token}")
+    sys.exit(1)
 
 
 def download_dataset():
     check_kaggle_credentials()
-
-    try:
-        import kaggle
-    except ImportError:
-        print("Installing kaggle package...")
-        os.system(f"{sys.executable} -m pip install kaggle")
-        import kaggle
 
     output_dir = Path("data/raw")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -45,18 +50,28 @@ def download_dataset():
     print(f"Downloading dataset: {dataset}")
     print(f"Output directory:    {output_dir.absolute()}\n")
 
-    kaggle.api.authenticate()
-    kaggle.api.dataset_download_files(
-        dataset,
-        path=str(output_dir),
-        unzip=True,
-        quiet=False,
-    )
+    try:
+        result = subprocess.run(
+            [
+                "kaggle", "datasets", "download",
+                "-d", dataset,
+                "-p", str(output_dir),
+                "--unzip",
+            ],
+            check=False,
+        )
+    except FileNotFoundError:
+        print("ERROR: 'kaggle' CLI not found. Install it with: pip install kaggle")
+        sys.exit(1)
 
-    print("\n✅ Download complete. Files:")
+    if result.returncode != 0:
+        print("\nDownload failed. See the error above.")
+        sys.exit(result.returncode)
+
+    print("\nDownload complete. Files:")
     csv_files = sorted(output_dir.glob("*.csv"))
     if not csv_files:
-        print("  ⚠ No CSV files found — check the output directory.")
+        print("  No CSV files found - check the output directory.")
     for f in csv_files:
         size_mb = f.stat().st_size / (1024 * 1024)
         print(f"  {f.name:<55} {size_mb:6.1f} MB")
