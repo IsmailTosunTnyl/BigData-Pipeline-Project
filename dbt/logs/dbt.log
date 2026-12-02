@@ -1,0 +1,768 @@
+[0m16:46:52.540210 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x799343cf7bb0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7993419d5ed0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7993419d5d80>]}
+
+
+============================== 16:46:52.546332 | 817f6fa6-237f-4f8e-ae83-cbd95865790e ==============================
+[0m16:46:52.546332 [info ] [MainThread]: Running with dbt=1.7.0
+[0m16:46:52.548548 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/usr/app/dbt', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/usr/app/dbt/logs', 'debug': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'invocation_command': 'dbt debug', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'True'}
+[0m16:46:52.552043 [info ] [MainThread]: dbt version: 1.7.0
+[0m16:46:52.554250 [info ] [MainThread]: python version: 3.10.7
+[0m16:46:52.555777 [info ] [MainThread]: python path: /usr/local/bin/python
+[0m16:46:52.557262 [info ] [MainThread]: os info: Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.31
+[0m16:46:52.664606 [info ] [MainThread]: Using profiles dir at /usr/app/dbt
+[0m16:46:52.666617 [info ] [MainThread]: Using profiles.yml file at /usr/app/dbt/profiles.yml
+[0m16:46:52.668008 [info ] [MainThread]: Using dbt_project.yml file at /usr/app/dbt/dbt_project.yml
+[0m16:46:52.669475 [info ] [MainThread]: adapter type: spark
+[0m16:46:52.671338 [info ] [MainThread]: adapter version: 1.7.0
+[0m16:46:52.739115 [info ] [MainThread]: Configuration:
+[0m16:46:52.741120 [info ] [MainThread]:   profiles.yml file [[32mOK found and valid[0m]
+[0m16:46:52.742618 [info ] [MainThread]:   dbt_project.yml file [[32mOK found and valid[0m]
+[0m16:46:52.743836 [info ] [MainThread]: Required dependencies:
+[0m16:46:52.745785 [debug] [MainThread]: Executing "git --help"
+[0m16:46:52.749497 [debug] [MainThread]: STDOUT: "b"usage: git [--version] [--help] [-C <path>] [-c <name>=<value>]\n           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]\n           [-p | --paginate | -P | --no-pager] [--no-replace-objects] [--bare]\n           [--git-dir=<path>] [--work-tree=<path>] [--namespace=<name>]\n           <command> [<args>]\n\nThese are common Git commands used in various situations:\n\nstart a working area (see also: git help tutorial)\n   clone             Clone a repository into a new directory\n   init              Create an empty Git repository or reinitialize an existing one\n\nwork on the current change (see also: git help everyday)\n   add               Add file contents to the index\n   mv                Move or rename a file, a directory, or a symlink\n   restore           Restore working tree files\n   rm                Remove files from the working tree and from the index\n   sparse-checkout   Initialize and modify the sparse-checkout\n\nexamine the history and state (see also: git help revisions)\n   bisect            Use binary search to find the commit that introduced a bug\n   diff              Show changes between commits, commit and working tree, etc\n   grep              Print lines matching a pattern\n   log               Show commit logs\n   show              Show various types of objects\n   status            Show the working tree status\n\ngrow, mark and tweak your common history\n   branch            List, create, or delete branches\n   commit            Record changes to the repository\n   merge             Join two or more development histories together\n   rebase            Reapply commits on top of another base tip\n   reset             Reset current HEAD to the specified state\n   switch            Switch branches\n   tag               Create, list, delete or verify a tag object signed with GPG\n\ncollaborate (see also: git help workflows)\n   fetch             Download objects and refs from another repository\n   pull              Fetch from and integrate with another repository or a local branch\n   push              Update remote refs along with associated objects\n\n'git help -a' and 'git help -g' list available subcommands and some\nconcept guides. See 'git help <command>' or 'git help <concept>'\nto read about a specific subcommand or concept.\nSee 'git help git' for an overview of the system.\n""
+[0m16:46:52.750683 [debug] [MainThread]: STDERR: "b''"
+[0m16:46:52.751934 [info ] [MainThread]:  - git [[32mOK found[0m]
+
+[0m16:46:52.753478 [info ] [MainThread]: Connection:
+[0m16:46:52.755208 [info ] [MainThread]:   host: spark-thriftserver
+[0m16:46:52.757047 [info ] [MainThread]:   port: 10000
+[0m16:46:52.758369 [info ] [MainThread]:   cluster: None
+[0m16:46:52.759621 [info ] [MainThread]:   endpoint: None
+[0m16:46:52.760978 [info ] [MainThread]:   schema: default
+[0m16:46:52.762371 [info ] [MainThread]:   organization: 0
+[0m16:46:52.763867 [info ] [MainThread]: Registered adapter: spark=1.7.0
+[0m16:46:52.765456 [debug] [MainThread]: Acquiring new spark connection 'debug'
+[0m16:46:52.767119 [debug] [MainThread]: Using spark connection "debug"
+[0m16:46:52.768690 [debug] [MainThread]: On debug: select 1 as id
+[0m16:46:52.770082 [debug] [MainThread]: Opening a new connection, currently in state init
+[0m16:46:52.948986 [debug] [MainThread]: Spark adapter: Poll status: 2, query complete
+[0m16:46:52.951180 [debug] [MainThread]: SQL status: OK in 0.0 seconds
+[0m16:46:52.953423 [debug] [MainThread]: On debug: Close
+[0m16:46:52.959676 [info ] [MainThread]:   Connection test: [[32mOK connection ok[0m]
+
+[0m16:46:52.961693 [info ] [MainThread]: [32mAll checks passed![0m
+[0m16:46:52.963917 [debug] [MainThread]: Resource report: {"command_name": "debug", "command_success": true, "command_wall_clock_time": 0.47013393, "process_user_time": 1.520998, "process_kernel_time": 0.147321, "process_mem_max_rss": "96232", "process_in_blocks": "3", "process_out_blocks": "608"}
+[0m16:46:52.965764 [debug] [MainThread]: Command `dbt debug` succeeded at 16:46:52.965626 after 0.47 seconds
+[0m16:46:52.967281 [debug] [MainThread]: Connection 'debug' was properly closed.
+[0m16:46:52.969037 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x799343cf7bb0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x799341a24550>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x799341643970>]}
+[0m16:46:52.971062 [debug] [MainThread]: Flushing usage events
+[0m16:47:02.678042 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23c903340>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a671db0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a671d50>]}
+
+
+============================== 16:47:02.681571 | f14cddc9-e80c-44e2-86f3-72d3fc30d268 ==============================
+[0m16:47:02.681571 [info ] [MainThread]: Running with dbt=1.7.0
+[0m16:47:02.683014 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/usr/app/dbt', 'debug': 'False', 'version_check': 'True', 'log_path': '/usr/app/dbt/logs', 'fail_fast': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt compile', 'log_format': 'default', 'static_parser': 'True', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'True'}
+[0m16:47:02.842454 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'project_id', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a671de0>]}
+[0m16:47:02.906233 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'adapter_info', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a7d1480>]}
+[0m16:47:02.908765 [info ] [MainThread]: Registered adapter: spark=1.7.0
+[0m16:47:02.916737 [debug] [MainThread]: checksum: 8434eacd4ffdf0ca3ab22bf0e2d55b45306c9599613e842b959405abc489e606, vars: {}, profile: , target: , version: 1.7.0
+[0m16:47:02.923139 [info ] [MainThread]: Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m16:47:02.924615 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'partial_parser', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a2e0d60>]}
+[0m16:47:03.743181 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'load_project', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d2380d8490>]}
+[0m16:47:03.789847 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'resource_counts', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a07eda0>]}
+[0m16:47:03.792151 [info ] [MainThread]: Found 5 models, 0 sources, 0 exposures, 0 metrics, 439 macros, 0 groups, 0 semantic models
+[0m16:47:03.794468 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d239fe0b80>]}
+[0m16:47:03.797948 [info ] [MainThread]: 
+[0m16:47:03.800497 [debug] [MainThread]: Acquiring new spark connection 'master'
+[0m16:47:03.804349 [debug] [ThreadPool]: Acquiring new spark connection 'list_None_default'
+[0m16:47:03.814176 [debug] [ThreadPool]: Spark adapter: NotImplemented: add_begin_query
+[0m16:47:03.816909 [debug] [ThreadPool]: Using spark connection "list_None_default"
+[0m16:47:03.818867 [debug] [ThreadPool]: On list_None_default: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "connection_name": "list_None_default"} */
+show table extended in default like '*'
+  
+[0m16:47:03.820729 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:47:04.096013 [debug] [ThreadPool]: Spark adapter: Poll status: 2, query complete
+[0m16:47:04.098134 [debug] [ThreadPool]: SQL status: OK in 0.0 seconds
+[0m16:47:04.110962 [debug] [ThreadPool]: On list_None_default: ROLLBACK
+[0m16:47:04.113192 [debug] [ThreadPool]: Spark adapter: NotImplemented: rollback
+[0m16:47:04.115264 [debug] [ThreadPool]: On list_None_default: Close
+[0m16:47:04.121132 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': 'f14cddc9-e80c-44e2-86f3-72d3fc30d268', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23a2e39a0>]}
+[0m16:47:04.123730 [info ] [MainThread]: Concurrency: 1 threads (target='dev')
+[0m16:47:04.125700 [info ] [MainThread]: 
+[0m16:47:04.133725 [debug] [Thread-1 (]: Began running node model.olist_pipeline.bronze_customers
+[0m16:47:04.136086 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_None_default, now model.olist_pipeline.bronze_customers)
+[0m16:47:04.138059 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.bronze_customers
+[0m16:47:04.144918 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.bronze_customers"
+[0m16:47:04.173974 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_customers (compile): 16:47:04.139705 => 16:47:04.173640
+[0m16:47:04.175650 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.bronze_customers
+[0m16:47:04.177498 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_customers (execute): 16:47:04.177195 => 16:47:04.177224
+[0m16:47:04.179425 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.bronze_customers
+[0m16:47:04.180975 [debug] [Thread-1 (]: Began running node model.olist_pipeline.bronze_orders
+[0m16:47:04.182796 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly model.olist_pipeline.bronze_customers, now model.olist_pipeline.bronze_orders)
+[0m16:47:04.184653 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.bronze_orders
+[0m16:47:04.188145 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.bronze_orders"
+[0m16:47:04.199022 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_orders (compile): 16:47:04.185961 => 16:47:04.198703
+[0m16:47:04.200527 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.bronze_orders
+[0m16:47:04.202140 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_orders (execute): 16:47:04.201878 => 16:47:04.201898
+[0m16:47:04.204241 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.bronze_orders
+[0m16:47:04.205759 [debug] [Thread-1 (]: Began running node model.olist_pipeline.silver_customers
+[0m16:47:04.207420 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly model.olist_pipeline.bronze_orders, now model.olist_pipeline.silver_customers)
+[0m16:47:04.208981 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.silver_customers
+[0m16:47:04.212478 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.silver_customers"
+[0m16:47:04.226697 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.silver_customers (compile): 16:47:04.210235 => 16:47:04.226367
+[0m16:47:04.228002 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.silver_customers
+[0m16:47:04.229472 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.silver_customers (execute): 16:47:04.229224 => 16:47:04.229246
+[0m16:47:04.231621 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.silver_customers
+[0m16:47:04.233247 [debug] [Thread-1 (]: Began running node model.olist_pipeline.silver_orders
+[0m16:47:04.235091 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly model.olist_pipeline.silver_customers, now model.olist_pipeline.silver_orders)
+[0m16:47:04.236806 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.silver_orders
+[0m16:47:04.241051 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.silver_orders"
+[0m16:47:04.252880 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.silver_orders (compile): 16:47:04.238198 => 16:47:04.252566
+[0m16:47:04.254534 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.silver_orders
+[0m16:47:04.256131 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.silver_orders (execute): 16:47:04.255891 => 16:47:04.255910
+[0m16:47:04.258091 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.silver_orders
+[0m16:47:04.260387 [debug] [Thread-1 (]: Began running node model.olist_pipeline.gold_fact_orders
+[0m16:47:04.262425 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly model.olist_pipeline.silver_orders, now model.olist_pipeline.gold_fact_orders)
+[0m16:47:04.263984 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.gold_fact_orders
+[0m16:47:04.268444 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.gold_fact_orders"
+[0m16:47:04.284924 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.gold_fact_orders (compile): 16:47:04.265412 => 16:47:04.284608
+[0m16:47:04.286571 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.gold_fact_orders
+[0m16:47:04.288364 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.gold_fact_orders (execute): 16:47:04.288047 => 16:47:04.288069
+[0m16:47:04.290317 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.gold_fact_orders
+[0m16:47:04.292649 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m16:47:04.294380 [debug] [MainThread]: Connection 'model.olist_pipeline.gold_fact_orders' was properly closed.
+[0m16:47:04.296368 [debug] [MainThread]: Command end result
+[0m16:47:04.321297 [debug] [MainThread]: Resource report: {"command_name": "compile", "command_success": true, "command_wall_clock_time": 1.6926091, "process_user_time": 2.379223, "process_kernel_time": 0.13285, "process_mem_max_rss": "106912", "process_in_blocks": "7", "process_out_blocks": "56"}
+[0m16:47:04.322950 [debug] [MainThread]: Command `dbt compile` succeeded at 16:47:04.322745 after 1.69 seconds
+[0m16:47:04.324597 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d23c903340>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d203d0dfc0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x78d238090af0>]}
+[0m16:47:04.326564 [debug] [MainThread]: Flushing usage events
+[0m16:47:08.657699 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c698a4c7340>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6988201e10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6988201db0>]}
+
+
+============================== 16:47:08.661704 | 7af55ecc-6fdf-4cd6-91cc-68ee665819ed ==============================
+[0m16:47:08.661704 [info ] [MainThread]: Running with dbt=1.7.0
+[0m16:47:08.663807 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/usr/app/dbt', 'fail_fast': 'False', 'debug': 'False', 'log_path': '/usr/app/dbt/logs', 'version_check': 'True', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'introspect': 'True', 'invocation_command': 'dbt run', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'True'}
+[0m16:47:08.818727 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'project_id', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6988201e40>]}
+[0m16:47:08.885435 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'adapter_info', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987f2bb50>]}
+[0m16:47:08.887814 [info ] [MainThread]: Registered adapter: spark=1.7.0
+[0m16:47:08.904143 [debug] [MainThread]: checksum: 8434eacd4ffdf0ca3ab22bf0e2d55b45306c9599613e842b959405abc489e606, vars: {}, profile: , target: , version: 1.7.0
+[0m16:47:09.080028 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m16:47:09.082520 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m16:47:09.088483 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'load_project', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987b45900>]}
+[0m16:47:09.114885 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'resource_counts', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987c5f8b0>]}
+[0m16:47:09.116293 [info ] [MainThread]: Found 5 models, 0 sources, 0 exposures, 0 metrics, 439 macros, 0 groups, 0 semantic models
+[0m16:47:09.117942 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987c5f970>]}
+[0m16:47:09.121669 [info ] [MainThread]: 
+[0m16:47:09.124247 [debug] [MainThread]: Acquiring new spark connection 'master'
+[0m16:47:09.127584 [debug] [ThreadPool]: Acquiring new spark connection 'list_schemas'
+[0m16:47:09.137086 [debug] [ThreadPool]: Using spark connection "list_schemas"
+[0m16:47:09.139267 [debug] [ThreadPool]: On list_schemas: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "connection_name": "list_schemas"} */
+
+    show databases
+  
+[0m16:47:09.141267 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:47:09.271916 [debug] [ThreadPool]: Spark adapter: Poll status: 2, query complete
+[0m16:47:09.273684 [debug] [ThreadPool]: SQL status: OK in 0.0 seconds
+[0m16:47:09.278244 [debug] [ThreadPool]: On list_schemas: Close
+[0m16:47:09.284069 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_schemas, now list_None_default)
+[0m16:47:09.289852 [debug] [ThreadPool]: Spark adapter: NotImplemented: add_begin_query
+[0m16:47:09.291780 [debug] [ThreadPool]: Using spark connection "list_None_default"
+[0m16:47:09.293449 [debug] [ThreadPool]: On list_None_default: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "connection_name": "list_None_default"} */
+show table extended in default like '*'
+  
+[0m16:47:09.295044 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m16:47:09.422579 [debug] [ThreadPool]: Spark adapter: Poll status: 2, query complete
+[0m16:47:09.424295 [debug] [ThreadPool]: SQL status: OK in 0.0 seconds
+[0m16:47:09.429335 [debug] [ThreadPool]: On list_None_default: ROLLBACK
+[0m16:47:09.431297 [debug] [ThreadPool]: Spark adapter: NotImplemented: rollback
+[0m16:47:09.433055 [debug] [ThreadPool]: On list_None_default: Close
+[0m16:47:09.438721 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c69889a7430>]}
+[0m16:47:09.440469 [debug] [MainThread]: Spark adapter: NotImplemented: add_begin_query
+[0m16:47:09.441890 [debug] [MainThread]: Spark adapter: NotImplemented: commit
+[0m16:47:09.443728 [info ] [MainThread]: Concurrency: 1 threads (target='dev')
+[0m16:47:09.445309 [info ] [MainThread]: 
+[0m16:47:09.448547 [debug] [Thread-1 (]: Began running node model.olist_pipeline.bronze_customers
+[0m16:47:09.450198 [info ] [Thread-1 (]: 1 of 5 START sql table model default.bronze_customers .......................... [RUN]
+[0m16:47:09.452288 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_None_default, now model.olist_pipeline.bronze_customers)
+[0m16:47:09.454346 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.bronze_customers
+[0m16:47:09.460916 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.bronze_customers"
+[0m16:47:09.472804 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_customers (compile): 16:47:09.455764 => 16:47:09.472461
+[0m16:47:09.474344 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.bronze_customers
+[0m16:47:09.489377 [debug] [Thread-1 (]: Using spark connection "model.olist_pipeline.bronze_customers"
+[0m16:47:09.491689 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_customers: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "node_id": "model.olist_pipeline.bronze_customers"} */
+drop table if exists default.bronze_customers
+[0m16:47:09.493571 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m16:47:09.567926 [debug] [Thread-1 (]: Spark adapter: Poll status: 2, query complete
+[0m16:47:09.570306 [debug] [Thread-1 (]: SQL status: OK in 0.0 seconds
+[0m16:47:09.596774 [debug] [Thread-1 (]: Writing runtime sql for node "model.olist_pipeline.bronze_customers"
+[0m16:47:09.621474 [debug] [Thread-1 (]: Spark adapter: NotImplemented: add_begin_query
+[0m16:47:09.622814 [debug] [Thread-1 (]: Using spark connection "model.olist_pipeline.bronze_customers"
+[0m16:47:09.624322 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_customers: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "node_id": "model.olist_pipeline.bronze_customers"} */
+
+  
+    
+        create table default.bronze_customers
+      
+      
+      
+      
+      
+      
+      
+      
+
+      as
+      
+
+SELECT * FROM default.raw_customers
+  
+[0m16:47:09.732887 [debug] [Thread-1 (]: Spark adapter: Poll response: TGetOperationStatusResp(status=TStatus(statusCode=0, infoMessages=None, sqlState=None, errorCode=None, errorMessage=None), operationState=5, sqlState=None, errorCode=0, errorMessage="org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;\n'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists\n+- 'Project [*]\n   +- 'UnresolvedRelation [default, raw_customers], [], false\n\n\tat org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)\n\tat scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)\n\tat org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)\n\tat org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)\n\tat java.security.AccessController.doPrivileged(Native Method)\n\tat javax.security.auth.Subject.doAs(Subject.java:422)\n\tat org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)\n\tat java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)\n\tat java.util.concurrent.FutureTask.run(FutureTask.java:266)\n\tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)\n\tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)\n\tat java.lang.Thread.run(Thread.java:748)\nCaused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;\n'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists\n+- 'Project [*]\n   +- 'UnresolvedRelation [default, raw_customers], [], false\n\n\tat org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)\n\tat scala.collection.Iterator.foreach(Iterator.scala:943)\n\tat scala.collection.Iterator.foreach$(Iterator.scala:943)\n\tat scala.collection.AbstractIterator.foreach(Iterator.scala:1431)\n\tat scala.collection.IterableLike.foreach(IterableLike.scala:74)\n\tat scala.collection.IterableLike.foreach$(IterableLike.scala:73)\n\tat scala.collection.AbstractIterable.foreach(Iterable.scala:56)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)\n\tat scala.collection.immutable.List.foreach(List.scala:431)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)\n\tat org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)\n\tat org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)\n\tat org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)\n\tat org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)\n\tat org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)\n\tat org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)\n\tat org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)\n\tat org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)\n\tat org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)\n\tat org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)\n\tat org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)\n\tat org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)\n\tat org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)\n\tat org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)\n\tat org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)\n\tat org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)\n\tat org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)\n\tat org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)\n\t... 16 more\n", taskStatus=None, operationStarted=None, operationCompleted=None, hasResultSet=None, progressUpdateResponse=None)
+[0m16:47:09.735787 [debug] [Thread-1 (]: Spark adapter: Poll status: 5
+[0m16:47:09.737882 [debug] [Thread-1 (]: Spark adapter: Error while running:
+/* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "node_id": "model.olist_pipeline.bronze_customers"} */
+
+  
+    
+        create table default.bronze_customers
+      
+      
+      
+      
+      
+      
+      
+      
+
+      as
+      
+
+SELECT * FROM default.raw_customers
+  
+[0m16:47:09.741035 [debug] [Thread-1 (]: Spark adapter: Database Error
+  org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;
+  'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+  +- 'Project [*]
+     +- 'UnresolvedRelation [default, raw_customers], [], false
+  
+  	at org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)
+  	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+  	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)
+  	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)
+  	at java.security.AccessController.doPrivileged(Native Method)
+  	at javax.security.auth.Subject.doAs(Subject.java:422)
+  	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)
+  	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+  	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+  	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+  	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+  	at java.lang.Thread.run(Thread.java:748)
+  Caused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;
+  'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+  +- 'Project [*]
+     +- 'UnresolvedRelation [default, raw_customers], [], false
+  
+  	at org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+  	at scala.collection.Iterator.foreach(Iterator.scala:943)
+  	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+  	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+  	at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+  	at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+  	at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+  	at scala.collection.immutable.List.foreach(List.scala:431)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)
+  	at org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)
+  	at org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)
+  	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)
+  	at org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)
+  	at org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)
+  	at org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)
+  	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)
+  	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)
+  	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)
+  	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+  	at org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)
+  	at org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)
+  	at org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)
+  	at org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)
+  	at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)
+  	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+  	at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+  	at org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)
+  	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+  	at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)
+  	at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)
+  	... 16 more
+  
+[0m16:47:09.744052 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_customers (execute): 16:47:09.475888 => 16:47:09.743860
+[0m16:47:09.746236 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_customers: ROLLBACK
+[0m16:47:09.748853 [debug] [Thread-1 (]: Spark adapter: NotImplemented: rollback
+[0m16:47:09.750677 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_customers: Close
+[0m16:47:09.758086 [debug] [Thread-1 (]: Runtime Error in model bronze_customers (models/bronze/bronze_customers.sql)
+  Database Error
+    org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;
+    'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_customers], [], false
+    
+    	at org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)
+    	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)
+    	at java.security.AccessController.doPrivileged(Native Method)
+    	at javax.security.auth.Subject.doAs(Subject.java:422)
+    	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)
+    	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+    	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+    	at java.lang.Thread.run(Thread.java:748)
+    Caused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;
+    'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_customers], [], false
+    
+    	at org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.Iterator.foreach(Iterator.scala:943)
+    	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+    	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+    	at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+    	at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+    	at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.immutable.List.foreach(List.scala:431)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)
+    	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)
+    	at org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)
+    	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)
+    	at org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)
+    	at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+    	at org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)
+    	at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)
+    	... 16 more
+    
+[0m16:47:09.760776 [debug] [Thread-1 (]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987bd01c0>]}
+[0m16:47:09.762946 [error] [Thread-1 (]: 1 of 5 ERROR creating sql table model default.bronze_customers ................. [[31mERROR[0m in 0.31s]
+[0m16:47:09.765097 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.bronze_customers
+[0m16:47:09.766890 [debug] [Thread-1 (]: Began running node model.olist_pipeline.bronze_orders
+[0m16:47:09.768859 [info ] [Thread-1 (]: 2 of 5 START sql table model default.bronze_orders ............................. [RUN]
+[0m16:47:09.770488 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly model.olist_pipeline.bronze_customers, now model.olist_pipeline.bronze_orders)
+[0m16:47:09.772100 [debug] [Thread-1 (]: Began compiling node model.olist_pipeline.bronze_orders
+[0m16:47:09.775900 [debug] [Thread-1 (]: Writing injected SQL for node "model.olist_pipeline.bronze_orders"
+[0m16:47:09.786885 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_orders (compile): 16:47:09.773637 => 16:47:09.786594
+[0m16:47:09.788499 [debug] [Thread-1 (]: Began executing node model.olist_pipeline.bronze_orders
+[0m16:47:09.794697 [debug] [Thread-1 (]: Using spark connection "model.olist_pipeline.bronze_orders"
+[0m16:47:09.796619 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_orders: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "node_id": "model.olist_pipeline.bronze_orders"} */
+drop table if exists default.bronze_orders
+[0m16:47:09.798139 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m16:47:09.860879 [debug] [Thread-1 (]: Spark adapter: Poll status: 2, query complete
+[0m16:47:09.862858 [debug] [Thread-1 (]: SQL status: OK in 0.0 seconds
+[0m16:47:09.866525 [debug] [Thread-1 (]: Writing runtime sql for node "model.olist_pipeline.bronze_orders"
+[0m16:47:09.877779 [debug] [Thread-1 (]: Spark adapter: NotImplemented: add_begin_query
+[0m16:47:09.879817 [debug] [Thread-1 (]: Using spark connection "model.olist_pipeline.bronze_orders"
+[0m16:47:09.881488 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_orders: /* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "node_id": "model.olist_pipeline.bronze_orders"} */
+
+  
+    
+        create table default.bronze_orders
+      
+      
+      
+      
+      
+      
+      
+      
+
+      as
+      
+
+SELECT * FROM default.raw_orders
+  
+[0m16:47:09.910632 [debug] [Thread-1 (]: Spark adapter: Poll response: TGetOperationStatusResp(status=TStatus(statusCode=0, infoMessages=None, sqlState=None, errorCode=None, errorMessage=None), operationState=5, sqlState=None, errorCode=0, errorMessage="org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;\n'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists\n+- 'Project [*]\n   +- 'UnresolvedRelation [default, raw_orders], [], false\n\n\tat org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)\n\tat scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)\n\tat org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)\n\tat org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)\n\tat java.security.AccessController.doPrivileged(Native Method)\n\tat javax.security.auth.Subject.doAs(Subject.java:422)\n\tat org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)\n\tat java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)\n\tat java.util.concurrent.FutureTask.run(FutureTask.java:266)\n\tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)\n\tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)\n\tat java.lang.Thread.run(Thread.java:748)\nCaused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;\n'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists\n+- 'Project [*]\n   +- 'UnresolvedRelation [default, raw_orders], [], false\n\n\tat org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)\n\tat scala.collection.Iterator.foreach(Iterator.scala:943)\n\tat scala.collection.Iterator.foreach$(Iterator.scala:943)\n\tat scala.collection.AbstractIterator.foreach(Iterator.scala:1431)\n\tat scala.collection.IterableLike.foreach(IterableLike.scala:74)\n\tat scala.collection.IterableLike.foreach$(IterableLike.scala:73)\n\tat scala.collection.AbstractIterable.foreach(Iterable.scala:56)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)\n\tat scala.collection.immutable.List.foreach(List.scala:431)\n\tat org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)\n\tat org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)\n\tat org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)\n\tat org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)\n\tat org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)\n\tat org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)\n\tat org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)\n\tat org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)\n\tat org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)\n\tat org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)\n\tat org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)\n\tat org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)\n\tat org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)\n\tat org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)\n\tat org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)\n\tat org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)\n\tat org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)\n\tat org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)\n\tat org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)\n\tat org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)\n\tat org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)\n\tat org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)\n\t... 16 more\n", taskStatus=None, operationStarted=None, operationCompleted=None, hasResultSet=None, progressUpdateResponse=None)
+[0m16:47:09.913077 [debug] [Thread-1 (]: Spark adapter: Poll status: 5
+[0m16:47:09.915040 [debug] [Thread-1 (]: Spark adapter: Error while running:
+/* {"app": "dbt", "dbt_version": "1.7.0", "profile_name": "olist_spark", "target_name": "dev", "node_id": "model.olist_pipeline.bronze_orders"} */
+
+  
+    
+        create table default.bronze_orders
+      
+      
+      
+      
+      
+      
+      
+      
+
+      as
+      
+
+SELECT * FROM default.raw_orders
+  
+[0m16:47:09.917210 [debug] [Thread-1 (]: Spark adapter: Database Error
+  org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;
+  'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+  +- 'Project [*]
+     +- 'UnresolvedRelation [default, raw_orders], [], false
+  
+  	at org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)
+  	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+  	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)
+  	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)
+  	at java.security.AccessController.doPrivileged(Native Method)
+  	at javax.security.auth.Subject.doAs(Subject.java:422)
+  	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)
+  	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+  	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+  	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+  	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+  	at java.lang.Thread.run(Thread.java:748)
+  Caused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;
+  'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+  +- 'Project [*]
+     +- 'UnresolvedRelation [default, raw_orders], [], false
+  
+  	at org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+  	at scala.collection.Iterator.foreach(Iterator.scala:943)
+  	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+  	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+  	at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+  	at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+  	at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+  	at scala.collection.immutable.List.foreach(List.scala:431)
+  	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)
+  	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)
+  	at org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)
+  	at org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)
+  	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)
+  	at org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)
+  	at org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)
+  	at org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)
+  	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)
+  	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)
+  	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)
+  	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+  	at org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)
+  	at org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)
+  	at org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)
+  	at org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)
+  	at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)
+  	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+  	at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+  	at org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)
+  	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+  	at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)
+  	at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+  	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)
+  	... 16 more
+  
+[0m16:47:09.919143 [debug] [Thread-1 (]: Timing info for model.olist_pipeline.bronze_orders (execute): 16:47:09.789944 => 16:47:09.918913
+[0m16:47:09.920880 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_orders: ROLLBACK
+[0m16:47:09.922610 [debug] [Thread-1 (]: Spark adapter: NotImplemented: rollback
+[0m16:47:09.924168 [debug] [Thread-1 (]: On model.olist_pipeline.bronze_orders: Close
+[0m16:47:09.930105 [debug] [Thread-1 (]: Runtime Error in model bronze_orders (models/bronze/bronze_orders.sql)
+  Database Error
+    org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;
+    'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_orders], [], false
+    
+    	at org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)
+    	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)
+    	at java.security.AccessController.doPrivileged(Native Method)
+    	at javax.security.auth.Subject.doAs(Subject.java:422)
+    	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)
+    	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+    	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+    	at java.lang.Thread.run(Thread.java:748)
+    Caused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;
+    'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_orders], [], false
+    
+    	at org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.Iterator.foreach(Iterator.scala:943)
+    	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+    	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+    	at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+    	at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+    	at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.immutable.List.foreach(List.scala:431)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)
+    	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)
+    	at org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)
+    	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)
+    	at org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)
+    	at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+    	at org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)
+    	at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)
+    	... 16 more
+    
+[0m16:47:09.932349 [debug] [Thread-1 (]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '7af55ecc-6fdf-4cd6-91cc-68ee665819ed', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987bdf220>]}
+[0m16:47:09.935343 [error] [Thread-1 (]: 2 of 5 ERROR creating sql table model default.bronze_orders .................... [[31mERROR[0m in 0.16s]
+[0m16:47:09.938003 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.bronze_orders
+[0m16:47:09.939725 [debug] [Thread-1 (]: Began running node model.olist_pipeline.silver_customers
+[0m16:47:09.941184 [info ] [Thread-1 (]: 3 of 5 SKIP relation default.silver_customers .................................. [[33mSKIP[0m]
+[0m16:47:09.943018 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.silver_customers
+[0m16:47:09.944662 [debug] [Thread-1 (]: Began running node model.olist_pipeline.silver_orders
+[0m16:47:09.946895 [info ] [Thread-1 (]: 4 of 5 SKIP relation default.silver_orders ..................................... [[33mSKIP[0m]
+[0m16:47:09.948819 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.silver_orders
+[0m16:47:09.950750 [debug] [Thread-1 (]: Began running node model.olist_pipeline.gold_fact_orders
+[0m16:47:09.952366 [info ] [Thread-1 (]: 5 of 5 SKIP relation default.gold_fact_orders .................................. [[33mSKIP[0m]
+[0m16:47:09.954186 [debug] [Thread-1 (]: Finished running node model.olist_pipeline.gold_fact_orders
+[0m16:47:09.956897 [debug] [MainThread]: On master: ROLLBACK
+[0m16:47:09.958405 [debug] [MainThread]: Opening a new connection, currently in state init
+[0m16:47:09.993778 [debug] [MainThread]: Spark adapter: NotImplemented: rollback
+[0m16:47:09.995714 [debug] [MainThread]: Spark adapter: NotImplemented: add_begin_query
+[0m16:47:09.997627 [debug] [MainThread]: Spark adapter: NotImplemented: commit
+[0m16:47:09.999197 [debug] [MainThread]: On master: ROLLBACK
+[0m16:47:10.000503 [debug] [MainThread]: Spark adapter: NotImplemented: rollback
+[0m16:47:10.001875 [debug] [MainThread]: On master: Close
+[0m16:47:10.005852 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m16:47:10.007943 [debug] [MainThread]: Connection 'model.olist_pipeline.bronze_orders' was properly closed.
+[0m16:47:10.009625 [info ] [MainThread]: 
+[0m16:47:10.011135 [info ] [MainThread]: Finished running 5 table models in 0 hours 0 minutes and 0.89 seconds (0.89s).
+[0m16:47:10.013580 [debug] [MainThread]: Command end result
+[0m16:47:10.038989 [info ] [MainThread]: 
+[0m16:47:10.040949 [info ] [MainThread]: [31mCompleted with 2 errors and 0 warnings:[0m
+[0m16:47:10.042924 [info ] [MainThread]: 
+[0m16:47:10.045272 [error] [MainThread]:   Runtime Error in model bronze_customers (models/bronze/bronze_customers.sql)
+  Database Error
+    org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;
+    'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_customers], [], false
+    
+    	at org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)
+    	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)
+    	at java.security.AccessController.doPrivileged(Native Method)
+    	at javax.security.auth.Subject.doAs(Subject.java:422)
+    	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)
+    	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+    	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+    	at java.lang.Thread.run(Thread.java:748)
+    Caused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_customers; line 18 pos 14;
+    'CreateTable `default`.`bronze_customers`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_customers], [], false
+    
+    	at org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.Iterator.foreach(Iterator.scala:943)
+    	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+    	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+    	at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+    	at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+    	at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.immutable.List.foreach(List.scala:431)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)
+    	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)
+    	at org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)
+    	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)
+    	at org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)
+    	at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+    	at org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)
+    	at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)
+    	... 16 more
+    
+[0m16:47:10.047692 [info ] [MainThread]: 
+[0m16:47:10.049623 [error] [MainThread]:   Runtime Error in model bronze_orders (models/bronze/bronze_orders.sql)
+  Database Error
+    org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;
+    'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_orders], [], false
+    
+    	at org.apache.spark.sql.hive.thriftserver.HiveThriftServerErrors$.runningQueryError(HiveThriftServerErrors.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:325)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.$anonfun$run$2(SparkExecuteStatementOperation.scala:230)
+    	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties(SparkOperation.scala:79)
+    	at org.apache.spark.sql.hive.thriftserver.SparkOperation.withLocalProperties$(SparkOperation.scala:63)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.withLocalProperties(SparkExecuteStatementOperation.scala:43)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:230)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2$$anon$3.run(SparkExecuteStatementOperation.scala:225)
+    	at java.security.AccessController.doPrivileged(Native Method)
+    	at javax.security.auth.Subject.doAs(Subject.java:422)
+    	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1878)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation$$anon$2.run(SparkExecuteStatementOperation.scala:239)
+    	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+    	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+    	at java.lang.Thread.run(Thread.java:748)
+    Caused by: org.apache.spark.sql.AnalysisException: Table or view not found: default.raw_orders; line 18 pos 14;
+    'CreateTable `default`.`bronze_orders`, org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe, ErrorIfExists
+    +- 'Project [*]
+       +- 'UnresolvedRelation [default, raw_orders], [], false
+    
+    	at org.apache.spark.sql.catalyst.analysis.package$AnalysisErrorAt.failAnalysis(package.scala:42)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1(CheckAnalysis.scala:130)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.$anonfun$checkAnalysis$1$adapted(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:367)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.Iterator.foreach(Iterator.scala:943)
+    	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+    	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+    	at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+    	at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+    	at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$foreachUp$1$adapted(TreeNode.scala:366)
+    	at scala.collection.immutable.List.foreach(List.scala:431)
+    	at org.apache.spark.sql.catalyst.trees.TreeNode.foreachUp(TreeNode.scala:366)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis(CheckAnalysis.scala:101)
+    	at org.apache.spark.sql.catalyst.analysis.CheckAnalysis.checkAnalysis$(CheckAnalysis.scala:96)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.checkAnalysis(Analyzer.scala:187)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.$anonfun$executeAndCheck$1(Analyzer.scala:210)
+    	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.markInAnalyzer(AnalysisHelper.scala:330)
+    	at org.apache.spark.sql.catalyst.analysis.Analyzer.executeAndCheck(Analyzer.scala:207)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$analyzed$1(QueryExecution.scala:76)
+    	at org.apache.spark.sql.catalyst.QueryPlanningTracker.measurePhase(QueryPlanningTracker.scala:111)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$2(QueryExecution.scala:185)
+    	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:510)
+    	at org.apache.spark.sql.execution.QueryExecution.$anonfun$executePhase$1(QueryExecution.scala:185)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.execution.QueryExecution.executePhase(QueryExecution.scala:184)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed$lzycompute(QueryExecution.scala:76)
+    	at org.apache.spark.sql.execution.QueryExecution.analyzed(QueryExecution.scala:74)
+    	at org.apache.spark.sql.execution.QueryExecution.assertAnalyzed(QueryExecution.scala:66)
+    	at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:99)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+    	at org.apache.spark.sql.SparkSession.$anonfun$sql$1(SparkSession.scala:622)
+    	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:779)
+    	at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:617)
+    	at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+    	at org.apache.spark.sql.hive.thriftserver.SparkExecuteStatementOperation.org$apache$spark$sql$hive$thriftserver$SparkExecuteStatementOperation$$execute(SparkExecuteStatementOperation.scala:291)
+    	... 16 more
+    
+[0m16:47:10.051617 [info ] [MainThread]: 
+[0m16:47:10.053322 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=2 SKIP=3 TOTAL=5
+[0m16:47:10.055585 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 1.4399767, "process_user_time": 1.668444, "process_kernel_time": 0.135064, "process_mem_max_rss": "104832", "process_in_blocks": "855", "command_success": false, "process_out_blocks": "0"}
+[0m16:47:10.057833 [debug] [MainThread]: Command `dbt run` failed at 16:47:10.057661 after 1.44 seconds
+[0m16:47:10.059416 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c698a4c7340>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987c01e10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x7c6987c258a0>]}
+[0m16:47:10.061079 [debug] [MainThread]: Flushing usage events

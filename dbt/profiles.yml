@@ -1,0 +1,11 @@
+olist_spark:
+  target: dev
+  outputs:
+    dev:
+      type: spark
+      method: thrift
+      host: spark-thriftserver
+      port: 10000
+      schema: default
+      user: hive
+      connect_timeout: 60
